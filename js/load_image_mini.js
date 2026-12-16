@@ -1,3 +1,4 @@
+import { mxPanel } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -36,56 +37,53 @@ function mini(node,name) {
     const root=host.attachShadow({mode:"open"});
     root.innerHTML=`
     <style>
-    *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#506458 transparent}
-    main,dialog{font:12px/1.4 system-ui,sans-serif;color:#eef6f2;color-scheme:dark;background:#171d1a;
-       border:1px solid #36463e;border-radius:11px;padding:9px;--mint:#99edca;--muted:#b2bfb8}
-    main{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px}
-    header,footer,nav,.bar{display:flex;align-items:center;gap:6px}
-    header strong{font-size:10px;letter-spacing:1.3px;color:var(--mint);margin-right:auto}
-    button,select,input{font:inherit;color:inherit;min-width:0;padding:5px 8px;border:1px solid #394940;
-       border-radius:6px;background:#242d28;cursor:pointer}
-    button:hover,select:hover{background:#33443b}
+    main,dialog{font:12px/1.4 var(--font);color:var(--mx-white);color-scheme:dark;background:var(--mx-surface);
+       border:1px solid var(--mx-line);border-radius:12px;padding:9px;}
+    main{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px}
+    header,footer,nav,.bar{display:flex;align-items:center;gap:8px}
+    header strong{font-size:11px;letter-spacing:1.3px;color:var(--mx-gold);margin-right:auto}
+    button,select,input{font:inherit;color:inherit;min-width:0;padding:5px 8px;border:1px solid var(--mx-line);
+       border-radius:6px;background:var(--mx-header);cursor:pointer}
     button:disabled{opacity:.46;cursor:default}
-    button[aria-pressed=true]{border-color:var(--mint);background:#223f32;color:var(--mint)}
-    button:focus-visible,select:focus-visible,input:focus{outline:1px solid var(--mint)}
-    .accent{background:var(--mint);color:#10261b;border-color:transparent;font-weight:600}
-    .accent:hover{background:#c3ffe6}
+    button[aria-pressed=true]{border-color:var(--mx-gold);background:var(--mx-line);color:var(--mx-gold)}
+    .accent{background:var(--mx-gold);color:var(--mx-header);border-color:transparent;font-weight:600}
+    .accent:hover{background:var(--mx-gold)}
     #power{font-size:11px;min-width:44px}
-    #stage{position:relative;flex:1;min-height:48px;overflow:auto;overscroll-behavior:contain;border-radius:7px;
-      background:repeating-conic-gradient(#202723 0 25%,#19201d 0 50%) 0/18px 18px;display:flex}
-    #stage.drag{outline:2px solid var(--mint);outline-offset:-2px}
-    #empty{margin:auto;border:1px dashed #60736a;color:var(--muted);background:#1c2420;padding:12px}
+    #stage{position:relative;flex:1;min-height:48px;overflow:auto;overscroll-behavior:contain;border-radius:6px;
+      background:repeating-conic-gradient(var(--mx-header) 0 25%,var(--mx-surface) 0 50%) 0/18px 18px;display:flex}
+    #stage.drag{outline:2px solid var(--mx-gold);outline-offset:-2px}
+    #empty{margin:auto;border:1px dashed var(--mx-edge);color:var(--mx-muted);background:var(--mx-header);padding:12px}
     #frame{position:relative;overflow:hidden;flex:none;margin:auto}
     #photo{display:block;position:absolute;max-width:none}
     .off #stage{opacity:.48}
-    footer{font-size:11px;color:var(--muted)}
+    footer{font-size:11px;color:var(--mx-muted)}
     #filename,.caption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
     #res{white-space:nowrap;font-variant-numeric:tabular-nums}
     #library{flex:1}
-    #status{font-size:11px;color:#ffcc94;overflow-wrap:anywhere}
+    #status{font-size:11px;color:var(--mx-gold);overflow-wrap:anywhere}
     dialog{margin:auto;width:min(700px,94vw);max-height:86vh;overflow:auto;padding:15px;overscroll-behavior:contain}
     dialog header{margin-bottom:10px}dialog b,.spacer{margin-right:auto}
-    dialog::backdrop{background:#050c09aa}
+    dialog::backdrop{background:rgb(18 18 18 / 67%)}
     .bar{flex-wrap:wrap;margin-bottom:10px}
-    #search{background:#101512;cursor:text;flex:1;min-width:120px}
-    #results{height:min(54vh,500px);display:grid;grid-template-columns:minmax(0,1fr);gap:6px;
+    #search{background:var(--mx-canvas);cursor:text;flex:1;min-width:120px}
+    #results{height:min(54vh,500px);display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
       align-content:start;overflow:auto;overscroll-behavior:contain;padding:2px}
     #results.grid{grid-template-columns:repeat(auto-fill,minmax(114px,1fr))}
     .item{display:flex;gap:8px;align-items:center;padding:5px;text-align:left;min-width:0}
-    .item img{width:48px;height:44px;object-fit:contain;border-radius:4px;background:#121714;flex:none}
+    .item img{width:48px;height:44px;object-fit:contain;border-radius:4px;background:var(--mx-canvas);flex:none}
     .grid .item{flex-direction:column;align-items:stretch}.grid .item img{width:100%;height:104px}
     .caption{font-size:11px}
     #paper{position:relative;width:fit-content;margin:8px auto;overflow:hidden;cursor:crosshair;touch-action:none;user-select:none}
     #source{display:block;max-width:100%;max-height:51vh;pointer-events:none}
-    #selection{position:absolute;pointer-events:none;outline:2px solid var(--mint);outline-offset:-2px;box-shadow:0 0 0 100vmax #050b0988}
-    #coords{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-    #coords label{color:var(--muted);font-size:11px;flex:1;min-width:68px}
+    #selection{position:absolute;pointer-events:none;outline:2px solid var(--mx-gold);outline-offset:-2px;box-shadow:0 0 0 100vmax rgb(18 18 18 / 53%)}
+    #coords{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+    #coords label{color:var(--mx-muted);font-size:11px;flex:1;min-width:68px}
     #coords input{width:100%;cursor:text}
-    small{color:var(--muted)}
+    small{color:var(--mx-muted)}
     [hidden]{display:none!important}
     </style>
     <main>
-      <header><strong>MINTXMAX</strong><button id="upload">Upload</button>
+      <header><strong>Reference</strong><button id="upload">Upload</button>
         <button id="power" role="switch" aria-label="Enable reference"></button>
         <input hidden id="file" type="file" accept=".png,.jpg,.jpeg,.webp"></header>
       <div id="stage"><button id="empty">Drop image or upload</button>
@@ -188,6 +186,7 @@ function mini(node,name) {
         $("crop").title=crop?"Output "+crop[2]+" × "+crop[3]:"Crop at source resolution";
         if(crop&&!validCrop(crop,width,height))status("Crop exceeds the source. Reset or redraw it.");
     }
+    mxPanel(root,"load_image_mini");
     const widget=node.addDOMWidget(name,"MINTXMAX_MINI_REFERENCE",host,{
         serialize:true,socketless:true,hideOnZoom:false,getMinHeight:()=>198,
         getValue:()=>JSON.stringify({image,crop}),

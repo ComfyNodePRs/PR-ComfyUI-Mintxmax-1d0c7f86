@@ -1,3 +1,4 @@
+import { mxPanel, palette } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -87,7 +88,7 @@ async function thumbnail(file){
         canvas.width=Math.max(1,Math.round(bitmap.width*scale));
         canvas.height=Math.max(1,Math.round(bitmap.height*scale));
         const ctx=canvas.getContext("2d");
-        ctx.fillStyle="#141918";ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle=palette.canvas;ctx.fillRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
         return canvas.toDataURL("image/jpeg",0.8);
     }finally{bitmap.close();}
@@ -123,46 +124,44 @@ function controller(node,name){
     const root=host.attachShadow({mode:"open"});
     root.innerHTML=`
     <style>
-    *{box-sizing:border-box;scrollbar-color:#476656 transparent;scrollbar-width:thin}
-    main,dialog{--mint:#9ceeca;--muted:#b0c0b7;color:#eff5f2;background:#171d1a;color-scheme:dark;
-      border:1px solid #36463e;border-radius:10px;font:12px/1.4 system-ui,sans-serif;padding:8px}
+    main,dialog{color:var(--mx-white);background:var(--mx-surface);color-scheme:dark;
+      border:1px solid var(--mx-line);border-radius:10px;font:12px/1.4 var(--font);padding:8px}
     main{position:absolute;inset:0;overflow:auto}
-    .line,header,footer,.actions{display:flex;gap:5px;align-items:center}
+    .line,header,footer,.actions{display:flex;gap:8px;align-items:center}
     .actions{margin-top:6px;flex-wrap:wrap}
-    button,input,select{background:#242e29;color:inherit;border:1px solid #394b41;border-radius:6px;
-      cursor:pointer;font:inherit;font-size:11px;min-width:0;padding:5px 7px}
-    input{cursor:text;background:#101612;accent-color:var(--mint)}
-    button:hover{background:#35483e}button:disabled{opacity:.46;cursor:default}
-    button:focus-visible,input:focus,select:focus{outline:1px solid var(--mint)}
-    #seed,#secondary{flex:1;font:13px ui-monospace,monospace;color:var(--mint);min-width:0}
+    button,input,select{background:var(--mx-header);color:inherit;border:1px solid var(--mx-line);border-radius:6px;
+      cursor:pointer;font:inherit;font-size:12px;min-width:0;padding:5px 7px}
+    input{cursor:text;background:var(--mx-canvas);accent-color:var(--mx-gold)}
+    button:hover{background:var(--mx-line)}button:disabled{opacity:.46;cursor:default}
+    #seed,#secondary{flex:1;font:13px ui-monospace,monospace;color:var(--mx-gold);min-width:0}
     #mode{max-width:110px}
-    .accent,button[aria-pressed=true]{color:var(--mint);border-color:#55806d;background:#20372e}
+    .accent,button[aria-pressed=true]{color:var(--mx-gold);border-color:var(--mx-edge);background:var(--mx-line)}
     .push{margin-right:auto}
-    #note,small{font-size:11px;color:var(--muted)}
+    #note,small{font-size:11px;color:var(--mx-muted)}
     #note{margin-top:5px;overflow-wrap:anywhere}
-    #recent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-    .recentItem{position:relative;padding:3px;overflow:hidden;border-radius:7px;text-align:center}
-    .recentItem:hover{border-color:var(--mint)}
-    .recentItem img{display:block;object-fit:contain;width:100%;height:74px;background:#101513;border-radius:4px}
-    .recentItem span{display:block;margin-top:4px;font:10px/1.3 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--mint)}
-    .recentItem small{position:absolute;right:5px;top:5px;padding:1px 4px;border-radius:4px;background:#101513dc;color:white}
-    #note.error{color:#ffc391}
-    #advanced{margin-top:8px;padding-top:8px;border-top:1px solid #344139}
+    #recent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+    .recentItem{position:relative;padding:3px;overflow:hidden;border-radius:6px;text-align:center}
+    .recentItem:hover{border-color:var(--mx-gold)}
+    .recentItem img{display:block;object-fit:contain;width:100%;height:74px;background:var(--mx-canvas);border-radius:4px}
+    .recentItem span{display:block;margin-top:4px;font:11px/1.3 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--mx-gold)}
+    .recentItem small{position:absolute;right:5px;top:5px;padding:1px 4px;border-radius:4px;background:rgb(18 18 18 / 86%);color:var(--mx-white)}
+    #note.error{color:var(--mx-gold)}
+    #advanced{margin-top:8px;padding-top:8px;border-top:1px solid var(--mx-line)}
     #advanced .line{margin-bottom:6px}
     #digits{width:52px}#amount{flex:1;cursor:pointer;padding:0}
     dialog{margin:auto;width:min(790px,94vw);max-height:87vh;padding:14px;overflow:auto;overscroll-behavior:contain}
-    dialog header,dialog footer{flex-wrap:wrap;gap:7px}
-    #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:9px;margin:12px 0}
-    .card{display:flex;flex-direction:column;gap:5px;border-radius:9px;background:#202823;min-width:0;
-      border:1px solid #38493e;padding:7px;overflow-wrap:anywhere}
-    .card.checked{border-color:var(--mint)}
-    .picture{width:100%;aspect-ratio:1;object-fit:contain;background:#101513;display:grid;
-      place-items:center;border-radius:5px;color:var(--muted);cursor:pointer;padding:0}
-    .card strong{font:12px ui-monospace,monospace;color:var(--mint)}
+    dialog header,dialog footer{flex-wrap:wrap;gap:8px}
+    #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin:12px 0}
+    .card{display:flex;flex-direction:column;gap:8px;border-radius:9px;background:var(--mx-header);min-width:0;
+      border:1px solid var(--mx-line);padding:7px;overflow-wrap:anywhere}
+    .card.checked{border-color:var(--mx-gold)}
+    .picture{width:100%;aspect-ratio:1;object-fit:contain;background:var(--mx-canvas);display:grid;
+      place-items:center;border-radius:5px;color:var(--mx-muted);cursor:pointer;padding:0}
+    .card strong{font:12px ui-monospace,monospace;color:var(--mx-gold)}
     .card input{cursor:pointer}
     #cards.compare{grid-template-columns:repeat(2,minmax(0,1fr))}
     #cards.compare.many{grid-template-columns:repeat(3,minmax(0,1fr))}
-    dialog::backdrop{background:#040807c9}
+    dialog::backdrop{background:rgb(18 18 18 / 79%)}
     [hidden]{display:none!important}
     </style>
     <main>
@@ -274,6 +273,7 @@ function controller(node,name){
         if(!node.graph||!node.setSize)return;
         node.setSize([Math.max(node.size[0],400),(state.compact?174:312)+extraHeight()]);
     }
+    mxPanel(root,"seed_controller");
     const widget=node.addDOMWidget(name,"MINTXMAX_SEED",host,{
         socketless:true,serialize:true,hideOnZoom:false,getMinHeight:()=>(state.compact?100:235)+extraHeight(),
         getValue:()=>JSON.stringify(state),

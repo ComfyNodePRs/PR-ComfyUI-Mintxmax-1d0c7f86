@@ -1,3 +1,4 @@
+import { mxPanel } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -31,40 +32,37 @@ function smartPrompt(node,name){
     const root=host.attachShadow({mode:"open"});
     root.innerHTML=`
     <style>
-    *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#46594f transparent}
     #dock{position:absolute;inset:0}
-    main,dialog{--mint:#99edca;--muted:#b2bfb8;font:12px/1.4 system-ui,sans-serif;color-scheme:dark;
-      color:#eef6f2;background:#161c19;border:1px solid #36463e;border-radius:11px}
-    main{height:100%;display:flex;flex-direction:column;gap:7px;padding:9px;overflow:auto}
-    header,footer,nav,.line{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-    header strong{color:var(--mint);font-size:10px;letter-spacing:1.35px;margin-right:auto}
+    main,dialog{font:12px/1.4 var(--font);color-scheme:dark;
+      color:var(--mx-white);background:var(--mx-surface);border:1px solid var(--mx-line);border-radius:12px}
+    main{height:100%;display:flex;flex-direction:column;gap:8px;padding:9px;overflow:auto}
+    header,footer,nav,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    header strong{color:var(--mx-gold);font-size:11px;letter-spacing:1.35px;margin-right:auto}
     button,select,input{font:inherit;font-size:11px;cursor:pointer;color:inherit;border-radius:6px;
-      border:1px solid #394940;padding:5px 7px;background:#232c27;min-width:0}
-    button:hover,select:hover{background:#34453b}
-    button:focus-visible,input:focus,textarea:focus,select:focus{outline:1px solid var(--mint);outline-offset:-1px}
+      border:1px solid var(--mx-line);padding:5px 7px;background:var(--mx-header);min-width:0}
     button:disabled{opacity:.4;cursor:default}
-    .accent{color:var(--mint);border-color:#486957}
-    textarea,input{background:#101512;cursor:text;user-select:text}
-    textarea{display:block;width:100%;flex:1;min-height:84px;resize:none;padding:11px;border:1px solid #344139;
-      color:#f2f6f3;border-radius:8px;font:14px/1.55 system-ui,sans-serif;tab-size:4}
-    textarea::placeholder{color:#84948b}
-    footer,small{color:var(--muted);font-size:11px}footer{font-variant-numeric:tabular-nums}
-    #stats{margin-right:auto}#tokens{color:var(--mint)}#hint{color:#f3c284;font-size:11px}
+    .accent{color:var(--mx-gold);border-color:var(--mx-edge)}
+    textarea,input{background:var(--mx-canvas);cursor:text;user-select:text}
+    textarea{display:block;width:100%;flex:1;min-height:84px;resize:none;padding:11px;border:1px solid var(--mx-line);
+      color:var(--mx-white);border-radius:8px;font:14px/1.55 var(--font);tab-size:4}
+    textarea::placeholder{color:var(--mx-muted)}
+    footer,small{color:var(--mx-muted);font-size:11px}footer{font-variant-numeric:tabular-nums}
+    #stats{margin-right:auto}#tokens{color:var(--mx-gold)}#hint{color:var(--mx-gold);font-size:11px}
     #find input,#saveName,#filter{flex:1;min-width:80px}
     dialog{margin:auto;padding:14px;width:min(500px,94vw);max-width:100vw;max-height:86vh;overscroll-behavior:contain}
-    dialog::backdrop{background:#060907bf}#writing{width:min(920px,94vw);height:82vh;padding:0}
+    dialog::backdrop{background:rgb(18 18 18 / 75%)}#writing{width:min(920px,94vw);height:82vh;padding:0}
     #writing.full{inset:0;width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}
     #writing main{padding:clamp(14px,3vw,36px);gap:12px}#writing textarea{padding:clamp(15px,3vw,44px)}
     #writing button,#writing select{font-size:13px;padding:7px 10px}
     #library .line{margin:9px 0}#saved{max-height:46vh;overflow:auto;overscroll-behavior:contain}
-    .entry{display:flex;gap:6px;margin:6px 0;align-items:center}
+    .entry{display:flex;gap:8px;margin:6px 0;align-items:center}
     .entry button:first-child{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .entry small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-    #library b{flex:1}#libraryStatus{color:#ffcc94}
+    #library b{flex:1}#libraryStatus{color:var(--mx-gold)}
     [hidden]{display:none!important}
     </style>
     <div id="dock"><main id="panel">
-      <header><strong>MINTXMAX</strong>
+      <header><strong>Prompt</strong>
         <button id="history">History</button><button id="presets">Presets</button>
         <button id="expand" title="Open a larger editor">Expand</button>
         <button id="full" class="accent">Full screen</button><button id="done" hidden>Done</button>
@@ -344,6 +342,7 @@ function smartPrompt(node,name){
     };
     for(const type of ["pointerdown","mousedown","click","dblclick","keydown","keyup","wheel","copy","cut","paste"])
         host.addEventListener(type,e=>e.stopPropagation());
+    mxPanel(root,"smart_prompt");
     const widget=node.addDOMWidget(name,"MINTXMAX_PROMPT",host,{
         socketless:true,serialize:true,hideOnZoom:false,getMinHeight:()=>218,
         getValue:()=>area.value,

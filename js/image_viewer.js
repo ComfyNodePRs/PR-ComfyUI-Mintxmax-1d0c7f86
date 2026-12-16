@@ -1,3 +1,4 @@
+import { mxPanel, palette } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -15,21 +16,21 @@ function viewer(node){
     host.style.cssText="width:100%;height:100%;min-height:0";
     const root=host.attachShadow({mode:"open"});
     root.innerHTML=`<style>
-    *{box-sizing:border-box}main{height:100%;min-height:0;padding:8px;background:#111916;color:#dde9e4;
-      font:12px/1.3 system-ui;border-radius:10px;display:flex;flex-direction:column;gap:7px}
-    nav,footer,section{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-    button,select{cursor:pointer;font:inherit;background:#22332e;color:inherit;border:1px solid #3b5149;
-      border-radius:6px;padding:5px 8px}button:hover,button.on,select{border-color:#78ddbb;color:#9bf3cd}
-    button:disabled{opacity:.4;cursor:default}b{font-weight:550;color:#9bf3cd}
+    *{box-sizing:border-box}main{height:100%;min-height:0;padding:8px;background:var(--mx-canvas);color:var(--mx-label);
+      font:12px/1.3 var(--font);border-radius:10px;display:flex;flex-direction:column;gap:8px}
+    nav,footer,section{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    button,select{cursor:pointer;font:inherit;background:var(--mx-line);color:inherit;border:1px solid var(--mx-line);
+      border-radius:6px;padding:5px 8px}button:hover,button.on,select{border-color:var(--mx-gold);color:var(--mx-gold)}
+    button:disabled{opacity:.4;cursor:default}b{font-weight:550;color:var(--mx-gold)}
     canvas{width:100%;height:0;flex:1;min-height:70px;border-radius:6px;cursor:grab;touch-action:none;
-      background:repeating-conic-gradient(#1b211f 0% 25%,#242b28 0% 50%) 0/20px 20px}
+      background:repeating-conic-gradient(var(--mx-surface) 0% 25%,var(--mx-header) 0% 50%) 0/20px 20px}
     canvas:active{cursor:grabbing}canvas.pick{cursor:crosshair}
     output{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:70px}
-    aside{display:flex;gap:5px;overflow-x:auto;flex:none;scrollbar-width:thin}
+    aside{display:flex;gap:8px;overflow-x:auto;flex:none;scrollbar-width:thin}
     aside button{flex:none;padding:2px;line-height:0}aside img{width:44px;height:38px;object-fit:cover;border-radius:4px}
-    input[type=range]{flex:1;width:74px;accent-color:#85e0bd}i{display:inline-block;width:11px;height:11px;
-      border:1px solid #fff6;vertical-align:middle}dialog{padding:0;border:0;width:100vw;height:100vh;
-      max-height:none;max-width:none;background:#111916}dialog::backdrop{background:#111}
+    input[type=range]{flex:1;width:74px;accent-color:var(--mx-gold)}i{display:inline-block;width:11px;height:11px;
+      border:1px solid var(--mx-edge);vertical-align:middle}dialog{padding:0;border:0;width:100vw;height:100vh;
+      max-height:none;max-width:none;background:var(--mx-canvas)}dialog::backdrop{background:var(--mx-canvas)}
     [hidden]{display:none!important}</style>
     <main>
       <nav><button id="fit">Fit</button><button id="actual">1:1</button><b id="zoom">—</b>
@@ -81,7 +82,7 @@ function viewer(node){
             ctx.beginPath();ctx.rect(0,0,divider,h);ctx.clip();ctx.clearRect(0,0,w,h);
         }else ctx.globalAlpha=fraction;
         ctx.drawImage(ref,x+(iw-rw)/2,y+(ih-rh)/2,rw,rh);ctx.restore();
-        if(mode==="Split"){ctx.fillStyle="#90f0ca";ctx.fillRect(divider-1,0,2,h)}
+        if(mode==="Split"){ctx.fillStyle=palette.gold;ctx.fillRect(divider-1,0,2,h)}
     }
     const observer=new ResizeObserver(draw);observer.observe(canvas);
     function point(e){
@@ -202,6 +203,7 @@ function viewer(node){
             await navigator.clipboard.write([new ClipboardItem({"image/png":data})]);say("Result copied");
         }catch{say("Clipboard blocked · download instead")}
     };
+    mxPanel(root,"image_viewer");
     node.addDOMWidget("viewer","MINTXMAX_VIEWER",host,{serialize:false,hideOnZoom:false,getMinHeight:()=>300});
     const execute=node.onExecuted,configure=node.onConfigure,remove=node.onRemoved;
     node.onExecuted=function(message){

@@ -1,3 +1,4 @@
+import { palette, font } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 
 const ID = "MintxmaxAttentionOptimizer";
@@ -18,12 +19,13 @@ app.registerExtension({
             if (!selector || !this.addDOMWidget) return result;
 
             const panel = document.createElement("div");
-            panel.style.cssText = "display:flex;align-items:center;box-sizing:border-box;gap:8px;width:100%;height:100%;padding:4px 9px;border:1px solid #364940;border-radius:7px;background:#17211d;color:#9eeac9;font:11px/1.3 system-ui;pointer-events:auto";
+            panel.style.cssText = `display:flex;align-items:center;box-sizing:border-box;gap:8px;width:100%;height:100%;padding:4px 12px;border:1px solid ${palette.line};border-radius:6px;background:${palette.canvas};color:${palette.gold};font:11px/1.4 ${font};pointer-events:auto;overflow:auto`;
             panel.setAttribute("role", "status");
             const badge = document.createElement("strong");
-            badge.style.cssText = "font-size:10px;letter-spacing:1px;flex:none";
+            badge.style.cssText = "font-size:11px;letter-spacing:0;flex:none";
             const note = document.createElement("span");
-            note.style.cssText = "color:#d9e6df;min-width:0;overflow-wrap:anywhere";
+            note.style.cssText = "min-width:0;overflow-wrap:anywhere";
+            note.style.color=palette.label;
             panel.append(badge, note);
             const update = (message) => {
                 const requested = message?.mx_requested?.[0];
@@ -31,7 +33,7 @@ app.registerExtension({
                 const reason = message?.mx_reason?.[0];
                 const current = actual && requested === selector.value;
                 badge.textContent = current ? (reason ? "FALLBACK" : "SET") : "MINTXMAX";
-                badge.style.color = current && reason ? "#f3c68a" : "#9eeac9";
+                badge.style.color = current && reason ? palette.gold : palette.label;
                 note.textContent = current ? display(actual) + (reason ? " · " + reason : " · model configured")
                     : "Requested · " + display(selector.value);
                 panel.title = note.textContent;

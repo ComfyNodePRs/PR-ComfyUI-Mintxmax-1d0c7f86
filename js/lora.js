@@ -1,3 +1,4 @@
+import { mxPanel } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -66,38 +67,37 @@ function manager(node, name) {
     host.style.cssText="width:100%;height:100%;pointer-events:auto;position:relative";
     const root=host.attachShadow({mode:"open"});
     const style=element("style",`
-    *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#46594f transparent}
-    main,dialog{font:12px/1.4 system-ui,sans-serif;color-scheme:dark;color:#eef5f1;
-      background:#171d1a;border:1px solid #35433c;border-radius:10px;padding:7px;--mint:#99edca}
+    main,dialog{font:12px/1.4 var(--font);color-scheme:dark;color:var(--mx-white);
+      background:var(--mx-surface);border:1px solid var(--mx-line);border-radius:10px;padding:7px;}
     main{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
-    header,.row,.field,.file{display:flex;align-items:center;gap:6px}
+    header,.row,.field,.file{display:flex;align-items:center;gap:8px}
     header{justify-content:center;padding:2px 0 6px}
-    .row{padding:4px 0;border-top:1px solid #303b36}
-    button,input,select,textarea{font:inherit;color:inherit;background:#242e29;
-      border:1px solid #3a4841;border-radius:6px;padding:5px 7px;min-width:0;accent-color:var(--mint)}
+    .row{padding:4px 0;border-top:1px solid var(--mx-line)}
+    button,input,select,textarea{font:inherit;color:inherit;background:var(--mx-header);
+      border:1px solid var(--mx-line);border-radius:6px;padding:5px 7px;min-width:0;accent-color:var(--mx-gold)}
     button,select,input[type=checkbox]{cursor:pointer}
-    button:hover{background:#34453c}button:disabled{opacity:.4;cursor:default}
-    button:focus-visible,input:focus,textarea:focus{outline:1px solid var(--mint)}
-    .add{color:var(--mint);font-weight:600}.icon{background:transparent;border-color:transparent}
-    .switch{width:30px;height:18px;border-radius:12px;padding:2px;background:#444f49;flex:none}
-    .switch:after{display:block;content:"";background:#bdc9c2;width:12px;height:12px;border-radius:50%}
-    .switch[aria-checked=true]{background:#29513e}
-    .switch[aria-checked=true]:after{background:var(--mint);margin-left:12px}
+    button:hover{background:var(--mx-line)}button:disabled{opacity:.4;cursor:default}
+    .add{color:var(--mx-gold);font-weight:600}.icon{background:transparent;border-color:transparent}
+    .switch{width:30px;height:18px;border-radius:12px;padding:2px;background:var(--mx-line);flex:none}
+    .switch:after{display:block;content:"";background:var(--mx-muted);width:12px;height:12px;border-radius:50%}
+    .switch[aria-checked=true]{background:var(--mx-line)}
+    .switch[aria-checked=true]:after{background:var(--mx-gold);margin-left:12px}
     .name,.grow{flex:1;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
-    .off>*:not(.switch){opacity:.5}.missing{color:#ffad97;border-color:#845041}
-    input[type=number]{width:65px;flex:none;padding:5px;background:#111714}
+    .off>*:not(.switch){opacity:.5}.missing{color:var(--mx-error);border-color:var(--mx-muted)}
+    input[type=number]{width:65px;flex:none;padding:5px;background:var(--mx-canvas)}
     dialog{margin:auto;width:min(400px,90vw);max-height:78vh;padding:14px;overflow:auto;overscroll-behavior:contain}
-    dialog::backdrop{background:#080d0b75}dialog header strong{flex:1;overflow-wrap:anywhere}
+    dialog::backdrop{background:rgb(18 18 18 / 46%)}dialog header strong{flex:1;overflow-wrap:anywhere}
     dialog>button,.file,input[type=search],textarea{width:100%;margin-top:5px;text-align:left}
-    .file{background:#202924;border-color:transparent}.file img{width:34px;height:34px;object-fit:cover;border-radius:4px}
+    .file{background:var(--mx-header);border-color:transparent}.file img{width:34px;height:34px;object-fit:cover;border-radius:4px}
     .field{justify-content:space-between;margin:7px 0;overflow-wrap:anywhere}
-    .files{max-height:48vh;overflow:auto}.muted{color:#b0beb7;font-size:11px;overflow-wrap:anywhere;padding:5px 0}
+    .files{max-height:48vh;overflow:auto}.muted{color:var(--mx-muted);font-size:11px;overflow-wrap:anywhere;padding:5px 0}
     .preview{max-width:100%;max-height:150px;display:block;margin:6px auto}textarea{resize:vertical;min-height:55px}
     `);
     const main=element("main"), dialog=element("dialog");
     root.append(style,main,dialog);
     let state=defaults(), files=null, lookup=false, request=0;
-    const countHeight=()=>Math.min(396,54+state.rows.length*39);
+    const countHeight=()=>Math.min(416,64+state.rows.length*44);
+    mxPanel(root,"lora");
     const widget=node.addDOMWidget(name,"MINTXMAX_LORAS",host,{
         serialize:true, socketless:true, hideOnZoom:false, getMinHeight:countHeight,
         getValue:()=>JSON.stringify(state),

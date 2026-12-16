@@ -1,3 +1,4 @@
+import { mxPanel } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -22,38 +23,37 @@ function browser(node, inputName) {
     root.innerHTML = `
       <style>
       * {box-sizing:border-box}
-      main {position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;padding:12px;
-        font:12px/1.42 Inter,system-ui,sans-serif;color:#eef4f1;background:#161a19;
-        border:1px solid #333f3a;border-radius:12px;color-scheme:dark;overflow:auto;
-        --mint:#96ebc8;--sub:#a8b6b1;scrollbar-color:#46534e transparent;scrollbar-width:thin}
-      header,nav,.row,.tags,.route {display:flex;align-items:center;gap:6px}
-      header strong {color:var(--mint);font-size:10px;letter-spacing:1.5px;margin-right:auto}
-      button,input {font:inherit;cursor:pointer;background:#232a27;border:1px solid #35423c;
-        border-radius:7px;color:inherit;padding:7px 9px;min-width:0}
-      input {flex:1;cursor:text;background:#101412}
-      button:hover {background:#303c36}
-      button:focus-visible,input:focus {outline:1px solid var(--mint);outline-offset:-1px}
-      button[aria-pressed=true],.tag {background:#233930;color:var(--mint)}
-      small,#count {color:var(--sub);font-size:11px}
+      main {position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:12px;
+        font:12px/1.42 var(--font);color:var(--mx-white);background:var(--mx-surface);
+        color-scheme:dark;overflow:auto;
+        scrollbar-color:var(--mx-line) transparent;scrollbar-width:thin}
+      header,nav,.row,.tags,.route {display:flex;align-items:center;gap:8px}
+      header strong {color:var(--mx-gold);font-size:11px;letter-spacing:1.5px;margin-right:auto}
+      button,input {font:inherit;cursor:pointer;background:var(--mx-header);border:1px solid var(--mx-line);
+        border-radius:6px;color:inherit;padding:7px 9px;min-width:0}
+      input {flex:1;cursor:text;background:var(--mx-canvas)}
+      button:hover {background:var(--mx-line)}
+        button[aria-pressed=true],.tag {background:var(--mx-line);color:var(--mx-gold)}
+      small,#count {color:var(--mx-muted);font-size:11px}
       #list {flex:1 0 108px;display:flex;flex-direction:column;gap:4px;overflow:auto;
         overscroll-behavior:contain;scrollbar-width:thin;padding-right:3px}
-      .row {border-radius:8px;border:1px solid transparent;background:#202623;gap:0}
-      .active {background:#21372f;border-color:var(--mint)}
+      .row {border-radius:8px;border:1px solid transparent;background:var(--mx-header);gap:0}
+      .active {background:var(--mx-line);border-color:var(--mx-gold)}
       .pick,.star {border:0;background:transparent;text-align:left}
       .pick {flex:1}
       .pick span,.pick small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .star {color:#a4b4ad;font-size:18px}
-      .star[aria-pressed=true] {background:transparent;color:#f8d284}
-      #info {border-top:1px solid #333f3a;padding-top:9px;max-height:200px;overflow:auto;
+      .star {color:var(--mx-muted);font-size:18px}
+      .star[aria-pressed=true] {background:transparent;color:var(--mx-white)}
+      #info {border-top:1px solid var(--mx-line);padding-top:9px;max-height:200px;overflow:auto;
         flex:none;overflow-wrap:anywhere;scrollbar-width:thin}
       .tags {flex-wrap:wrap;margin:6px 0}
       .tag {padding:3px 6px;font-size:11px;border-radius:5px}
       .route {margin-top:6px;flex-wrap:wrap}
-      .route strong {color:var(--mint)}
-      .warn {color:#f5bd90;font-size:11px;margin-top:5px}
+      .route strong {color:var(--mx-gold)}
+      .warn {color:var(--mx-gold);font-size:11px;margin-top:5px}
       </style>
       <main>
-        <header><strong>MINTXMAX</strong><span id="count"></span><button id="auto" title="Select by model family">Auto</button><button id="refresh">↻ Refresh</button></header>
+        <header><strong>VAE</strong><span id="count"></span><button id="auto" title="Select by model family">Auto</button><button id="refresh">↻ Refresh</button></header>
         <nav><input id="search" type="search" placeholder="Search VAEs…" aria-label="Search VAEs">
         <button id="favs" aria-pressed="false">★ Favourites</button></nav>
         <div id="list"></div>
@@ -62,6 +62,7 @@ function browser(node, inputName) {
     const $ = key => root.getElementById(key);
     let selected="@auto", rows=[], favOnly=false, stars=getStars();
     let target=["",null,"Checking model"], match=null, scan=0;
+    mxPanel(root,"vae");
     const widget = node.addDOMWidget(inputName,"MINTXMAX_VAE",host,{
         socketless:true,serialize:true,hideOnZoom:false,getMinHeight:()=>345,
         getValue:()=>selected,

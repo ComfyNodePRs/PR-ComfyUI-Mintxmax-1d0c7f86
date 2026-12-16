@@ -1,3 +1,4 @@
+import { mxPanel } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -20,47 +21,44 @@ function makeBrowser(node, inputName) {
     const root = host.attachShadow({mode:"open"});
     root.innerHTML = `
     <style>
-    *{box-sizing:border-box}
-    section{--mint:#98ebca;--line:#39413f;--muted:#acb7b3;position:absolute;inset:0;
-      background:#171b1b;color:#edf3f1;border:1px solid #303836;border-radius:10px;
+    section{position:absolute;inset:0;
+      background:var(--mx-surface);color:var(--mx-white);border:1px solid var(--mx-line);border-radius:10px;
       padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;
-      font:12px/1.4 Inter,system-ui,sans-serif;color-scheme:dark}
-    button,input{font:inherit;color:inherit;background:#242a29;border:1px solid var(--line);border-radius:7px;min-width:0}
-    button{display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:6px 9px;font-weight:550}
-    button:hover{background:#333e3a}button:focus-visible,input:focus{outline:1px solid var(--mint);outline-offset:-1px}
-    button[aria-pressed=true]{background:#223c32;color:var(--mint);border-color:#568574}
-    header,nav,footer{display:flex;align-items:center;gap:6px}
-    header small{margin-right:auto;color:var(--mint);font-size:10px;letter-spacing:1.3px;font-weight:700}
-    #upload{background:var(--mint);border-color:transparent;color:#10271e}
-    #upload:hover{background:#befbe3}
+      font:12px/1.4 var(--font);color-scheme:dark}
+    button,input{font:inherit;color:inherit;background:var(--mx-header);border:1px solid var(--mx-line);border-radius:6px;min-width:0}
+    button{display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:6px 9px;font-weight:550}
+    button:hover{background:var(--mx-line)}button:focus-visible,input:focus{outline:1px solid var(--mx-gold);outline-offset:-1px}
+    button[aria-pressed=true]{background:var(--mx-line);color:var(--mx-gold);border-color:var(--mx-edge)}
+    header,nav,footer{display:flex;align-items:center;gap:8px}
+    header small{margin-right:auto;color:var(--mx-gold);font-size:11px;letter-spacing:1.3px;font-weight:700}
     #stage{position:relative;flex:1 1 0;min-height:92px;overflow:hidden;
-      background:repeating-conic-gradient(#222827 0 25%,#1c2120 0 50%) 0/18px 18px;
-      border:1px dashed #46534f;color:var(--muted);flex-direction:column}
+      background:repeating-conic-gradient(var(--mx-header) 0 25%,var(--mx-surface) 0 50%) 0/18px 18px;
+      border:1px dashed var(--mx-line);color:var(--mx-muted);flex-direction:column}
     #stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-    section.drag #stage{outline:2px solid var(--mint);outline-offset:-3px}
-    #stage svg{color:var(--mint);width:26px;height:26px}
+    section.drag #stage{outline:2px solid var(--mx-gold);outline-offset:-3px}
+    #stage svg{color:var(--mx-gold);width:26px;height:26px}
     #stage:has(img:not([hidden])) :is(svg,span){visibility:hidden}
     #filename,.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     #filename{flex:1;font-weight:550}
-    #dims{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11px}
-    #library{display:flex;flex-direction:column;min-height:115px;height:43%;gap:7px}
-    input{padding:7px 9px;flex:1;background:#101414}
+    #dims{color:var(--mx-muted);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11px}
+    #library{display:flex;flex-direction:column;min-height:115px;height:43%;gap:8px}
+    input{padding:7px 9px;flex:1;background:var(--mx-canvas)}
     nav button{padding:7px}
-    #results{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#48534f transparent;
+    #results{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mx-line) transparent;
       display:grid;align-content:start;grid-template-columns:minmax(0,1fr);gap:4px;padding:1px 3px 1px 1px}
-    #results.grid{grid-template-columns:repeat(auto-fill,minmax(83px,1fr));gap:6px}
-    .row{background:#202625;justify-content:flex-start;padding:4px;gap:8px;font-size:11px;border-color:transparent}
-    .row img{width:34px;height:34px;object-fit:contain;background:#101313;border-radius:4px;flex:none}
-    .row[aria-pressed=true]{border-color:var(--mint)}
+    #results.grid{grid-template-columns:repeat(auto-fill,minmax(83px,1fr));gap:8px}
+    .row{background:var(--mx-header);justify-content:flex-start;padding:4px;gap:8px;font-size:11px;border-color:transparent}
+    .row img{width:34px;height:34px;object-fit:contain;background:var(--mx-canvas);border-radius:4px;flex:none}
+    .row[aria-pressed=true]{border-color:var(--mx-gold)}
     .grid .row{flex-direction:column;gap:4px}
     .grid .row img{width:100%;height:75px}
     .grid .row span{width:100%}
-    #status{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
-    #status.error{color:#ffbca6}
+    #status{color:var(--mx-muted);font-size:11px;overflow-wrap:anywhere}
+    #status.error{color:var(--mx-gold)}
     [hidden]{display:none!important}
     </style>
     <section>
-      <header><small>MINTXMAX</small>
+      <header><small>Image</small>
         <button id="browse">${icon("library")} Library</button>
         <button id="upload">${icon("upload")} Upload</button>
         <input id="file" type="file" accept=".png,.jpeg,.jpg,.webp" hidden>
@@ -186,6 +184,7 @@ function makeBrowser(node, inputName) {
             if (selected && v!==version) show(selected,v);
         } catch { if (id===listing) message("Could not read input folder. Try refresh.",true); }
     }
+    mxPanel(root,"browser");
     const widget = node.addDOMWidget(inputName,"MINTXMAX_FILE",host,{
         serialize:true, socketless:true, hideOnZoom:false, getMinHeight:()=>350,
         getValue:()=>selected,

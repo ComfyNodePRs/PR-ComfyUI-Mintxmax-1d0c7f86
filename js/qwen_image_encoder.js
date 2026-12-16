@@ -1,3 +1,4 @@
+import { mxPanel } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 
 const ID = "MintxmaxQwenImageEncoder";
@@ -13,15 +14,15 @@ function editor(node, name) {
     const host=document.createElement("div"), root=host.attachShadow({mode:"open"});
     host.style.cssText="height:100%;width:100%;min-height:0";
     root.innerHTML=`<style>
-      *{box-sizing:border-box}main{height:100%;overflow:auto;background:#141d1b;color:#dce9e4;
-      font:12px/1.45 system-ui;border-radius:9px;padding:8px;scrollbar-width:thin}
-      section,nav,label{display:flex;align-items:center;gap:6px}section,nav{margin-bottom:5px}
+      *{box-sizing:border-box}main{height:100%;overflow:auto;background:var(--mx-surface);color:var(--mx-label);
+      font:12px/1.45 var(--font);border-radius:9px;padding:8px;scrollbar-width:thin}
+      section,nav,label{display:flex;align-items:center;gap:8px}section,nav{margin-bottom:5px}
       label,button,select{cursor:pointer}button,input,select,textarea{font:inherit;color:inherit;
-      background:#22332e;border:1px solid #344940;border-radius:5px;padding:4px;min-width:0}
-      button:hover,button.active{color:#9ff4d1;border-color:#62c69e}
-      input[type=checkbox]{accent-color:#84e6bb;margin:2px}input[type=number]{width:58px}
-      textarea{width:100%;resize:vertical;min-height:76px}small{color:#a1b6ae;font-size:11px}
-      .grow{flex:1}b{color:#92e9c4;font-weight:550}button:disabled{opacity:.45}
+      background:var(--mx-line);border:1px solid var(--mx-line);border-radius:5px;padding:4px;min-width:0}
+      button:hover,button.active{color:var(--mx-gold);border-color:var(--mx-gold)}
+      input[type=checkbox]{accent-color:var(--mx-gold);margin:2px}input[type=number]{width:58px}
+      textarea{width:100%;resize:vertical;min-height:76px}small{color:var(--mx-muted);font-size:11px}
+      .grow{flex:1}b{color:var(--mx-gold);font-weight:550}button:disabled{opacity:.45}
       </style><main></main>`;
     const body=root.querySelector("main");
     // Outside the shadow root, ComfyUI sees a div and can paste saved nodes.
@@ -140,6 +141,7 @@ function editor(node, name) {
         }
         body.scrollTop=scroll;
     }
+    mxPanel(root,"qwen_image_encoder");
     const widget=node.addDOMWidget(name,"MINTXMAX_QWEN",host,{
         socketless:true,serialize:true,hideOnZoom:false,getMinHeight:()=>205,
         getValue:()=>JSON.stringify(state),

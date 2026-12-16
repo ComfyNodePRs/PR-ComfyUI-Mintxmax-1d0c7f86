@@ -1,3 +1,4 @@
+import { mxPanel } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -24,46 +25,43 @@ function picker(node, name) {
     const root=host.attachShadow({mode:"open"});
     root.innerHTML=`
     <style>
-    *{box-sizing:border-box}
-    main{--mint:#96ebc8;--line:#333f3a;--sub:#a8b6b1;position:absolute;inset:0;
-      border:1px solid var(--line);border-radius:12px;background:#161a19;color:#f2f5f4;
-      display:flex;flex-direction:column;gap:9px;padding:12px;font:12px/1.4 Inter,system-ui,sans-serif;
-      color-scheme:dark;overflow:auto;scrollbar-width:thin;scrollbar-color:#46534e transparent}
-    header,nav,.bar,.entry,.pick,.data{display:flex;align-items:center;gap:6px}
-    header strong{letter-spacing:1.5px;font-size:10px;color:var(--mint);margin-right:auto}
-    #count,small,.hint{font-size:11px;color:var(--sub)}
-    button,input{border:1px solid var(--line);background:#232a27;border-radius:7px;padding:7px 9px;
+    main{position:absolute;inset:0;
+      border:1px solid var(--mx-line);border-radius:12px;background:var(--mx-surface);color:var(--mx-white);
+      display:flex;flex-direction:column;gap:8px;padding:12px;font:12px/1.4 var(--font);
+      color-scheme:dark;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--mx-line) transparent}
+    header,nav,.bar,.entry,.pick,.data{display:flex;align-items:center;gap:8px}
+    header strong{letter-spacing:1.5px;font-size:11px;color:var(--mx-gold);margin-right:auto}
+    #count,small,.hint{font-size:11px;color:var(--mx-muted)}
+    button,input{border:1px solid var(--mx-line);background:var(--mx-header);border-radius:6px;padding:7px 9px;
       font:inherit;color:inherit;cursor:pointer;min-width:0}
-    button:hover{background:#303c36}
-    button:focus-visible,input:focus{outline:1px solid var(--mint);outline-offset:-1px}
-    input{flex:1;background:#101412;cursor:text}
+    input{flex:1;background:var(--mx-canvas);cursor:text}
     nav button{border-color:transparent;background:transparent;flex:1;padding:5px}
-    button[aria-pressed=true]{color:var(--mint);background:#233930}
-    #items{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:116px;flex:1 0 130px;
+    button[aria-pressed=true]{color:var(--mx-gold);background:var(--mx-line)}
+    #items{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:116px;flex:1 0 130px;
       padding-right:3px;overscroll-behavior:contain;scrollbar-width:thin}
-    .entry{background:#202623;border:1px solid transparent;border-radius:8px;gap:0}
-    .active{border-color:var(--mint);background:#21372f}
-    .pick{flex:1;text-align:left;padding:5px;background:transparent;border:none;gap:9px}
-    .star{font-size:18px;border:none;color:#a4b4ad;background:transparent}
-    .star[aria-pressed=true]{color:#f8d284;background:transparent}
-    .cover{display:grid;place-items:center;background:linear-gradient(145deg,#314943,#18201f);
-      width:44px;height:44px;flex:none;border-radius:6px;overflow:hidden;color:var(--mint);font-weight:650;letter-spacing:1px}
+    .entry{background:var(--mx-header);border:1px solid transparent;border-radius:8px;gap:0}
+    .active{border-color:var(--mx-gold);background:var(--mx-line)}
+    .pick{flex:1;text-align:left;padding:5px;background:transparent;border:none;gap:8px}
+    .star{font-size:18px;border:none;color:var(--mx-muted);background:transparent}
+    .star[aria-pressed=true]{color:var(--mx-white);background:transparent}
+    .cover{display:grid;place-items:center;background:linear-gradient(145deg,var(--mx-line),var(--mx-surface));
+      width:44px;height:44px;flex:none;border-radius:6px;overflow:hidden;color:var(--mx-gold);font-weight:650;letter-spacing:1px}
     .cover img{width:44px;height:44px;object-fit:cover}
     .title{min-width:0;flex:1}
     .title span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .title small{display:block;margin-top:2px}
-    #info,#downloads{border-top:1px solid var(--line);padding-top:9px;overflow-wrap:anywhere;flex:none}
+    #info,#downloads{border-top:1px solid var(--mx-line);padding-top:9px;overflow-wrap:anywhere;flex:none}
     #info{max-height:195px;overflow:auto;scrollbar-width:thin}
     .data{flex-wrap:wrap;margin:5px 0}
-    .chip{font-size:11px;color:var(--mint);padding:3px 6px;border-radius:5px;background:#233930}
-    .warn{color:#f1c391;font-size:11px;margin-top:4px}
-    #downloads{display:grid;gap:7px}
-    #start{background:var(--mint);color:#12251d;font-weight:600}
-    progress{width:100%;accent-color:var(--mint)}
+    .chip{font-size:11px;color:var(--mx-gold);padding:3px 6px;border-radius:5px;background:var(--mx-line)}
+    .warn{color:var(--mx-gold);font-size:11px;margin-top:4px}
+    #downloads{display:grid;gap:8px}
+    #start{background:var(--mx-gold);color:var(--mx-header);font-weight:600}
+    progress{width:100%;accent-color:var(--mx-gold)}
     [hidden]{display:none!important}
     </style>
     <main>
-      <header><strong>MINTXMAX</strong><span id="count"></span><button id="hf" title="Experimental public model downloads">↓ Hugging Face</button></header>
+      <header><strong>Models</strong><span id="count"></span><button id="hf" title="Experimental public model downloads">↓ Hugging Face</button></header>
       <div id="downloads" hidden>
         <small>Experimental · Public .safetensors only. Verify the publisher and license first. Saves to models/diffusion_models.</small>
         <input id="url" placeholder="https://huggingface.co/…/resolve/main/…" aria-label="Public model URL" autocomplete="off">
@@ -85,6 +83,7 @@ function picker(node, name) {
         node.setDirtyCanvas?.(true,true);
         node.graph?.change?.();
     };
+    mxPanel(root,"diffusion");
     const widget=node.addDOMWidget(name,"MINTXMAX_DIFFUSION_FILE",host,{
         serialize:true,socketless:true,hideOnZoom:false,getMinHeight:()=>395,
         getValue:()=>value,

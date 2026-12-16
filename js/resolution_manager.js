@@ -1,3 +1,4 @@
+import { mxPanel } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 
 const ID = "MintxmaxResolutionManager";
@@ -38,40 +39,37 @@ function manager(node,name){
     const root=host.attachShadow({mode:"open"});
     root.innerHTML=`
     <style>
-    *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#46594f transparent}
     main{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:10px;overflow:auto;
-      overscroll-behavior:contain;font:12px/1.35 system-ui,sans-serif;color:#edf6f1;background:#171d1a;
-      border:1px solid #36463e;border-radius:11px;--mint:#99edca;--muted:#afc0b7;color-scheme:dark}
-    header,footer,nav,.row,.saved{display:flex;align-items:center;gap:5px}
-    strong{font-size:10px;letter-spacing:1.35px;color:var(--mint)}
-    small,label{font-size:11px;color:var(--muted)}.grow,label{flex:1;min-width:0}
+      overscroll-behavior:contain;font:12px/1.35 var(--font);color:var(--mx-white);background:var(--mx-surface);
+      color-scheme:dark}
+    header,footer,nav,.row,.saved{display:flex;align-items:center;gap:8px}
+    strong{font-size:11px;letter-spacing:1.35px;color:var(--mx-gold)}
+    small,label{font-size:11px;color:var(--mx-muted)}.grow,label{flex:1;min-width:0}
     header span{font-variant-numeric:tabular-nums;font-size:11px}
-    input,button,select{font:inherit;color:#eaf4ee;background:#242d28;border:1px solid #37463e;
+    input,button,select{font:inherit;color:var(--mx-white);background:var(--mx-header);border:1px solid var(--mx-line);
       border-radius:6px;min-width:0;padding:5px 7px;cursor:pointer}
     input,select{width:100%;display:block;margin-top:3px;font-size:12px}
-    input{background:#101512;cursor:text;font-variant-numeric:tabular-nums}
-    button:hover,select:hover{background:#35473e}
-    button:focus-visible,select:focus,input:focus{outline:1px solid var(--mint)}
-    button[aria-pressed=true],.accent{color:var(--mint);border-color:#5d9d80;background:#21392f}
+    input{background:var(--mx-canvas);cursor:text;font-variant-numeric:tabular-nums}
+    button[aria-pressed=true],.accent{color:var(--mx-gold);border-color:var(--mx-edge);background:var(--mx-line)}
     .row{align-items:flex-end}.row button{height:29px}
     #profileBox{flex:1.8}
     #ratios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-    #ratios button{display:flex;align-items:center;justify-content:center;gap:5px;height:39px;font-size:11px;padding:3px}
-    .shape{border:1px solid currentColor;border-radius:2px;display:inline-block;background:#9ceeca12;flex:none}
-    #measure{color:var(--mint);font-weight:600;font-variant-numeric:tabular-nums}
-    #summary{background:#101512;border-radius:7px;padding:6px 8px}
-    #message{display:block;font-size:11px;color:var(--muted);margin-top:3px}
-    #message.error{color:#ffc08b}
-    nav{border-top:1px solid #334039;padding-top:7px}
+    #ratios button{display:flex;align-items:center;justify-content:center;gap:8px;height:39px;font-size:11px;padding:3px}
+    .shape{border:1px solid currentColor;border-radius:2px;display:inline-block;background:rgb(18 18 18 / 7%);flex:none}
+    #measure{color:var(--mx-gold);font-weight:600;font-variant-numeric:tabular-nums}
+    #summary{background:var(--mx-canvas);border-radius:6px;padding:6px 8px}
+    #message{display:block;font-size:11px;color:var(--mx-muted);margin-top:3px}
+    #message.error{color:var(--mx-gold)}
+    nav{border-top:1px solid var(--mx-line);padding-top:7px}
     nav button,.saved button{font-size:11px}
     #sizes{overflow:auto;overscroll-behavior:contain;min-height:65px;flex:1}
     .saved{margin-bottom:4px}.saved button{padding:4px 7px}
     .size{text-align:left;flex:1;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
-    .star[aria-pressed=true]{color:#f7d289;border-color:#65553b;background:#342f22}
+    .star[aria-pressed=true]{color:var(--mx-white);border-color:var(--mx-line);background:var(--mx-header)}
     .saved small{margin-left:auto}
     </style>
     <main>
-      <header><strong class="grow">MINTXMAX</strong><span id="orientation"></span><span id="ratio"></span></header>
+      <header><strong class="grow">Canvas</strong><span id="orientation"></span><span id="ratio"></span></header>
       <div id="ratios"></div>
       <div class="row">
         <label>Width<input id="w" type="number" min="1" max="16384" step="1"></label>
@@ -99,6 +97,7 @@ function manager(node,name){
     </main>`;
     const $=id=>root.getElementById(id);
     let state=defaults(),sizes=[],stars=new Set(),lock=null,onlyFav=false;
+    mxPanel(root,"resolution_manager");
     const widget=node.addDOMWidget(name,"MINTXMAX_RESOLUTION",host,{
         socketless:true,serialize:true,hideOnZoom:false,getMinHeight:()=>380,
         getValue:()=>JSON.stringify(state),
