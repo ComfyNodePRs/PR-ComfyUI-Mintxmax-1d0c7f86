@@ -49,7 +49,7 @@ function receipt(job,nodeId,owner){
     try{snapshot=parse(entry.inputs.settings);}catch{return null;}
     if(snapshot.id!==owner)return null;
     const samplers=Object.entries(graph).filter(([,n])=>
-        ["KSampler","KSamplerAdvanced"].includes(n.class_type)&&
+        ["KSampler","KSamplerAdvanced","MintxmaxAdvancedSampler"].includes(n.class_type)&&
         link(n.inputs.seed??n.inputs.noise_seed)===String(nodeId));
     const groups=new Map();
     for(const [outId,output] of Object.entries(job.outputs||{})){
@@ -184,7 +184,7 @@ function controller(node,name){
         <div class="line"><label for="digits">Random digits</label><input id="digits" type="number" min="1" max="19" step="1"></div>
         <div class="line"><label for="secondary">Secondary</label><input id="secondary" inputmode="numeric" aria-label="Secondary seed"><button id="roll2">New</button></div>
         <div class="line"><label for="amount">Variation</label><input id="amount" type="range" min="0" max="1" step="0.01"><output id="percent"></output></div>
-        <small>Experimental · Route MODEL and seed to the same KSampler. Zero keeps the original noise.</small>
+        <small>Experimental · Route MODEL and seed to the same sampler. Zero keeps the original noise.</small>
       </div>
       <div id="note" role="status" hidden></div>
     </main>
