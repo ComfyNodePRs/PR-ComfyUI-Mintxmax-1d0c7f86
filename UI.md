@@ -19,3 +19,9 @@ Open an existing graph and a blank graph. Check every node at narrow, default an
 The design extension preloads the original PNG from `js/assets/branding/mintxmax-logo.png`. Replace that single file and hard-refresh to change the logo. The CSS box is 16 × 16 CSS pixels with 7 px before the search label. Transparent margins in the source are intentional.
 
 The search sidebar uses the category keys in ComfyUI frontend 1.59.6, including the Extensions filter. The classic Node Library uses its folder marker. The virtualized library and LiteGraph context menus use scoped observers for rows without stable identifiers. These hooks depend on frontend markup. Other versions, third-party menus or unsupported layouts may show just the native category. Node names, canvas icons, workflow data and Python categories are independent of this asset.
+
+## Keep the canvas panel at node width
+
+ComfyUI frontend 1.59.6 can write the Parameters sidebar width onto a shared DOM widget when selected. The Mintxmax design extension keeps these widgets on ComfyUI's automatic node width, including after configuration and late widget creation. Use node.addDOMWidget with a responsive host for future panels. For an intentionally fixed-width panel only, set mxAutoWidth to false in the widget options.
+
+To check a build, open Parameters, repeatedly switch between wide and narrow nodes, resize the sidebar, zoom and drag the node edges. The panel should track both node edges with equal native margins. Repeat after duplicating a node and reopening the workflow.

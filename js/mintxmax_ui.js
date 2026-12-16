@@ -86,8 +86,23 @@ function sockets(node){
     }
 }
 
+// WidgetLegacy in the Parameters panel writes its measured width to the
+// canvas widget. DomWidgets.vue uses widget.width ?? node.width. Keep the
+// native auto-width path, including its margins and zoom calculations.
+function useNodeWidth(widget){
+    if(!widget?.element || widget.options?.mxAutoWidth===false)return;
+    const d=Object.getOwnPropertyDescriptor(widget,"width");
+    if(d ? !d.configurable || !d.writable : !Object.isExtensible(widget))return;
+    Object.defineProperty(widget,"width",{
+        configurable:true,enumerable:false,
+        get(){return undefined},
+        set(_panelWidth){ /* The inspector measures its own canvas separately. */ }
+    });
+}
+
 function widgets(node){
     for(const w of node.widgets||[]){
+        useNodeWidth(w);
         const el=w.element??w.inputEl;
         if(el?.shadowRoot && String(w.type).toUpperCase().startsWith("MINTXMAX"))mxPanel(el.shadowRoot,node.comfyClass);
         if(el?.matches?.("textarea,input")){
@@ -110,6 +125,13 @@ function install(node){
     const category=node.constructor?.nodeData?.category;
     if(category && category.split("/")[0]!=="Mintxmax")return;
     styled.add(node);
+    // Also cover panels created later by another extension hook or user action.
+    const addDOM=node.addDOMWidget;
+    if(typeof addDOM==="function")node.addDOMWidget=function(...args){
+        const widget=addDOM.apply(this,args);
+        useNodeWidth(widget);
+        return widget;
+    };
     function apply(){
         node.color=p.header;node.bgcolor=p.surface;
         widgets(node);sockets(node);
