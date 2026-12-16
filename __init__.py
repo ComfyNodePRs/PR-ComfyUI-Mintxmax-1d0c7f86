@@ -5,6 +5,7 @@ from .diffusion import MintxmaxLoadDiffusionModel
 from .text_encoder import MintxmaxLoadTextEncoder
 from .vae import MintxmaxLoadVAE
 from .lora_manager import MintxmaxLoRAManager
+from .attention_optimizer import MintxmaxAttentionOptimizer
 
 # Register the pack's HTTP endpoints once, on package import.
 from . import browser, model_browser, hf_download, lora_library
@@ -19,6 +20,7 @@ _NODES = (
     ("MintxmaxLoadTextEncoder", MintxmaxLoadTextEncoder, "Mintxmax Load Text Encoder"),
     ("MintxmaxLoadVAE", MintxmaxLoadVAE, "Mintxmax Load VAE"),
     ("MintxmaxLoRAManager", MintxmaxLoRAManager, "Mintxmax LoRA Manager"),
+    ("MintxmaxAttentionOptimizer", MintxmaxAttentionOptimizer, "Mintxmax Attention Optimizer"),
 )
 
 NODE_CLASS_MAPPINGS = {key: cls for key, cls, _ in _NODES}

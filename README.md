@@ -1,7 +1,7 @@
 # ComfyUI-Mintxmax
 A creative suite of custom ComfyUI nodes for designers and AI creators.
 
-Six custom nodes for ComfyUI, including the repaired LoRA Manager. Targets ComfyUI 0.46.0 and frontend 1.59.6. The retired Attention Optimizer is excluded. Use ComfyUI's native ModelAttentionBackend instead.
+Seven custom nodes targeting ComfyUI 0.46.0 and frontend 1.59.6. [Attention Optimizer](ATTENTION.md) selects Comfy Kitchen INT8 or PyTorch attention on one model branch.
 
 ## Install on Vast.ai
 
@@ -45,6 +45,7 @@ Restart ComfyUI and hard-refresh the browser again. Keep a single installation. 
 | Mintxmax Load Text Encoder | MintxmaxLoadTextEncoder | text_encoder.py |
 | Mintxmax Load VAE | MintxmaxLoadVAE | vae.py |
 | Mintxmax LoRA Manager | MintxmaxLoRAManager | lora_manager.py |
+| Mintxmax Attention Optimizer | MintxmaxAttentionOptimizer | attention_optimizer.py |
 
 Text Echo returns its input unchanged. See the other included guides for model selection, local libraries, optional network features and testing limitations.
 
