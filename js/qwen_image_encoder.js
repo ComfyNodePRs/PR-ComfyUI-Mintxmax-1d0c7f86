@@ -24,6 +24,10 @@ function editor(node, name) {
       .grow{flex:1}b{color:#92e9c4;font-weight:550}button:disabled{opacity:.45}
       </style><main></main>`;
     const body=root.querySelector("main");
+    // Outside the shadow root, ComfyUI sees a div and can paste saved nodes.
+    // Keep clipboard events local while preserving native text editing and undo.
+    for(const event of ["copy","cut","paste"])
+        body.addEventListener(event,e=>e.stopPropagation());
     for(const event of ["pointerdown","mousedown","click","dblclick","wheel","keydown","keyup"])
         host.addEventListener(event,e=>e.stopPropagation());
     function add(parent,tag,text="",cls=""){
