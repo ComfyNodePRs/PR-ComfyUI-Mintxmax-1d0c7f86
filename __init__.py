@@ -8,6 +8,7 @@ from .vae import MintxmaxLoadVAE
 from .lora_manager import MintxmaxLoRAManager
 from .attention_optimizer import MintxmaxAttentionOptimizer
 from .smart_prompt import MintxmaxSmartPrompt
+from .seed_controller import MintxmaxSeedController
 
 # Register the pack's HTTP endpoints once, on package import.
 from . import browser, model_browser, hf_download, lora_library
@@ -25,6 +26,7 @@ _NODES = (
     ("MintxmaxLoRAManager", MintxmaxLoRAManager, "Mintxmax LoRA Manager"),
     ("MintxmaxAttentionOptimizer", MintxmaxAttentionOptimizer, "Mintxmax Attention Optimizer"),
     ("MintxmaxSmartPrompt", MintxmaxSmartPrompt, "Mintxmax Smart Prompt"),
+    ("MintxmaxSeedController", MintxmaxSeedController, "Mintxmax Seed Controller"),
 )
 
 NODE_CLASS_MAPPINGS = {key: cls for key, cls, _ in _NODES}
