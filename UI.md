@@ -13,3 +13,9 @@ The pack applies its theme automatically when a Mintxmax node opens. Pull the up
 ## Live verification
 
 Open an existing graph and a blank graph. Check every node at narrow, default and wide sizes. Resize rapidly in both axes and zoom the canvas. Check long file names, text selection and paste, dropdowns, slider dragging, image aspect, crop and comparison. Collapse and expand, reconnect inputs, duplicate, undo, bypass, save and reopen. Run a generation and check progress and error feedback. Compare a third-party node before and after the update.
+
+## Category logo
+
+The design extension preloads the original PNG from `js/assets/branding/mintxmax-logo.png`. Replace that single file and hard-refresh to change the logo. The CSS box is 16 × 16 CSS pixels with 7 px before the search label. Transparent margins in the source are intentional.
+
+The search sidebar uses the category keys in ComfyUI frontend 1.59.6, including the Extensions filter. The classic Node Library uses its folder marker. The virtualized library and LiteGraph context menus use scoped observers for rows without stable identifiers. These hooks depend on frontend markup. Other versions, third-party menus or unsupported layouts may show just the native category. Node names, canvas icons, workflow data and Python categories are independent of this asset.

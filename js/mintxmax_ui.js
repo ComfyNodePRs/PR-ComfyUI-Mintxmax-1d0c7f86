@@ -1,3 +1,4 @@
+import { setupCategoryLogo } from "./mx/categoryLogo.js";
 import { app } from "../../scripts/app.js";
 import { palette as p, metrics as m, ports, font, mxPanel } from "./mx/theme.js";
 import { glyph } from "./mx/icons.js";
@@ -127,4 +128,4 @@ function install(node){
     };
     queueMicrotask(apply);
 }
-app.registerExtension({name:"Mintxmax.DesignSystem",nodeCreated:install,loadedGraphNode:install});
+app.registerExtension({name:"Mintxmax.DesignSystem",setup:setupCategoryLogo,nodeCreated:install,loadedGraphNode:install});
