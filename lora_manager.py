@@ -13,7 +13,7 @@ def parse(stack):
         raise ValueError("Invalid LoRA stack.")
     state=json.loads(stack)
     if not isinstance(state,dict) or state.get("version")!=1:
-        raise ValueError("Unsupported Mintxmax LoRA preset.")
+        raise ValueError("Unsupported Mintxmax LoRA stack.")
     rows=state.get("rows")
     if not isinstance(rows,list) or len(rows)>MAX_ROWS:
         raise ValueError("Choose up to 64 LoRAs.")
@@ -34,26 +34,12 @@ def parse(stack):
     return state
 
 
-def patches(model,clip):
-    containers=[m for m in (model,getattr(clip,"patcher",None)) if m is not None]
-    if containers and all(isinstance(getattr(m,"patches",None),dict) for m in containers):
-        return sum(len(p) for m in containers for p in m.patches.values() if isinstance(p,(list,tuple)))
-    return None
-
-
-def model_family(model):
-    base=getattr(model,"model",None)
-    latent=getattr(base,"latent_format",None)
-    return {"QwenImage21":"Qwen Image 2.1","Flux":"FLUX.1","Flux2":"FLUX.2",
-            "SDXL":"SDXL","SD15":"SD 1.x"}.get(type(latent).__name__,"")
-
-
 class MintxmaxLoRAManager:
     CATEGORY="Mintxmax"
     FUNCTION="apply_stack"
-    RETURN_TYPES=("MODEL","CLIP","STRING","STRING")
-    RETURN_NAMES=("MODEL","CLIP","triggers","prompt")
-    DESCRIPTION="Apply LoRAs in order. Connect the optional prompt and route the prompt output to a text encoder to insert trigger words."
+    RETURN_TYPES=("MODEL","CLIP","STRING")
+    RETURN_NAMES=("MODEL","CLIP","triggers")
+    DESCRIPTION="Apply LoRAs in order. Connect CLIP if needed. Right-click a row to move, duplicate or remove it. Missing files are skipped."
     SEARCH_ALIASES=["LoRA loader","adapter stack","Mintxmax LoRA"]
 
     def __init__(self):
@@ -62,10 +48,10 @@ class MintxmaxLoRAManager:
     @classmethod
     def INPUT_TYPES(cls):
         return {"required":{"model":("MODEL",),"stack":("MINTXMAX_LORAS",{})},
-                "optional":{"clip":("CLIP",),"prompt":("STRING",{"forceInput":True})}}
+                "optional":{"clip":("CLIP",)}}
 
     @classmethod
-    def IS_CHANGED(cls,stack,model=None,clip=None,prompt=None):
+    def IS_CHANGED(cls,stack,model=None,clip=None):
         names=set(folder_paths.get_filename_list("loras"))
         stamps=[]
         for row in parse(stack)["rows"]:
@@ -78,7 +64,7 @@ class MintxmaxLoRAManager:
                 stamps.append("missing")
         return json.dumps(stamps)
 
-    def apply_stack(self,model,stack,clip=None,prompt=None):
+    def apply_stack(self,model,stack,clip=None):
         import comfy.sd
         import comfy.utils
         state=parse(stack)
@@ -90,8 +76,11 @@ class MintxmaxLoRAManager:
             sc=row["clip"] if clip is not None else 0
             if not row.get("enabled",True) or (sm==0 and sc==0):
                 continue
-            path=lib.resolve(row["name"],names)
-            plan.append((row,sm,sc,lib.key(path)))
+            try:
+                path=lib.resolve(row["name"],names)
+                plan.append((row,sm,sc,lib.key(path)))
+            except (FileNotFoundError, ValueError) as error:
+                logging.warning("Mintxmax: skipping LoRA %s (%s)", row["name"], error)
         active={entry[-1] for entry in plan}
         self.cache={k:v for k,v in self.cache.items() if k in active and mode!="none"}
         if mode=="last" and len(self.cache)>1:
@@ -99,10 +88,6 @@ class MintxmaxLoRAManager:
         triggers=[]
         for row,sm,sc,filekey in plan:
             path=filekey[0]
-            meta=lib.inspect(path)
-            expected=model_family(model)
-            if expected and meta["family"] and not meta["family"].startswith(expected):
-                logging.warning("Mintxmax: %s suggests %s, model is %s. Verify pairing.",path.name,meta["family"],expected)
             if filekey not in self.cache:
                 if mode=="last":
                     self.cache.clear()
@@ -113,29 +98,21 @@ class MintxmaxLoRAManager:
                 weights,extra=self.cache[filekey]
             m=model if sm!=0 else None
             c=clip if sc!=0 else None
-            before=patches(m,c)
             # Native conversion may rename keys in place. Preserve the cached dictionary.
             new_m,new_c=comfy.sd.load_lora_for_models(m,c,dict(weights),sm,sc,lora_metadata=extra)
-            after=patches(new_m,new_c)
-            if before is not None and after is not None and after<=before:
-                raise ValueError(f"{path.name}: no matching adapter patches. Check base model and CLIP connection.")
             if m is not None:
                 model=new_m
             if c is not None:
                 clip=new_c
             if row.get("trigger",True):
                 if row.get("auto",True):
-                    triggers.extend(meta["words"])
+                    excluded = row.get("excluded", [])
+                    if not isinstance(excluded, list):
+                        raise ValueError("Expected a list of excluded trigger words.")
+                    excluded = {str(w).casefold() for w in excluded}
+                    triggers.extend(w for w in lib.inspect(path)["words"] if w.casefold() not in excluded)
                 triggers.extend(lib.words(row.get("words","")))
             del weights,extra
         separator={"comma":", ","line":"\n","space":" "}.get(state.get("separator","comma"),", ")
         triggers=lib.unique(triggers)
-        raw=separator.join(triggers)
-        text=prompt or ""
-        if state.get("insert",True):
-            existing={x.casefold() for x in lib.words(text)}
-            addition=separator.join(t for t in triggers if t.casefold() not in existing)
-            if addition:
-                pair=[addition,text] if state.get("position")=="before" else [text,addition]
-                text=separator.join(x for x in pair if x)
-        return model,clip,raw,text
+        return model,clip,separator.join(triggers)

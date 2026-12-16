@@ -14,7 +14,7 @@ from PIL import Image, ImageOps
 import folder_paths
 from server import PromptServer
 from .model_browser import sidecar
-from .model_info import read_header, family, simple
+from .model_info import read_header
 
 routes = PromptServer.instance.routes
 slots = asyncio.Semaphore(3)
@@ -64,35 +64,16 @@ def unique(values):
     return result
 
 
-def classify(value):
-    normalized=simple(value)
-    if "qwen21" in normalized or "qwenimage21" in normalized:
-        return "Qwen Image 2.1"
-    if "sdxl" in normalized:
-        return "SDXL"
-    return family(value)
-
-
 @lru_cache(maxsize=512)
 def metadata(filekey, extra):
     path=filekey[0]
     found=[]
-    label=""
-    sources=[]
     warning=""
     if path.suffix.lower()==".safetensors":
         try:
-            data,meta,_=read_header(path)
-            if not any(any(t in k.lower() for t in ("lora","hada_","lokr","oft_","diff","dora","ia3","w_norm","glora")) for k in data):
-                warning="Unrecognised adapter keys. Verify this is a LoRA."
-            for k in ("ss_base_model_version","modelspec.architecture","base_model","ss_sd_model_name"):
-                label=classify(str(meta.get(k,"")))
-                if label:
-                    break
+            _,meta,_=read_header(path)
             for k in ("modelspec.trigger_phrase","trigger_words","trainedWords","activation text","ss_trigger_words"):
                 found.extend(words(meta.get(k)))
-            if label or found:
-                sources.append("Header")
         except (ValueError,TypeError,KeyError,IndexError,RecursionError,OverflowError):
             warning="Cannot verify this safetensors header."
     for p,_,_ in extra:
@@ -103,14 +84,9 @@ def metadata(filekey, extra):
                 continue
             for k in ("trainedWords","trigger_words","triggers","activation text"):
                 found.extend(words(doc.get(k)))
-            label=label or classify(str(doc.get("baseModel","")))
-            sources.append("Local file")
         except (OSError,ValueError,RecursionError):
             continue
-    origin="Metadata" if label else "Filename estimate"
-    label=label or classify(path.stem)
-    return dict(family=label,source=origin if label else "Unknown",words=unique(found)[:64],
-                warning=warning,word_sources=unique(sources))
+    return dict(words=unique(found)[:64],warning=warning)
 
 
 def inspect(path):
@@ -123,8 +99,7 @@ def catalog():
         try:
             path=Path(folder_paths.get_full_path_or_raise("loras",name))
             image=sidecar(path)
-            out.append(dict(name=name,size=path.stat().st_size,cover=str(image.stat().st_mtime_ns) if image else None,
-                            family=classify(path.stem)))
+            out.append(dict(name=name,size=path.stat().st_size,cover=str(image.stat().st_mtime_ns) if image else None))
         except (ValueError,OSError):
             continue
     return out
@@ -187,7 +162,6 @@ async def lookup(request):
                     if res.status!=200:
                         raise web.HTTPBadGateway(text="Civitai HTTP "+str(res.status))
                     doc=await res.json()
-                    return web.json_response(dict(words=words(doc.get("trainedWords")),
-                           family=classify(str(doc.get("baseModel","")))))
+                    return web.json_response(dict(words=words(doc.get("trainedWords"))))
     except (ValueError,OSError,TimeoutError,aiohttp.ClientError,AttributeError):
         raise web.HTTPBadGateway(text="Lookup unavailable. Try local trigger words.")
