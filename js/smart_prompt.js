@@ -20,7 +20,7 @@ function profile(node,selection){
     if(!node.graph)return null;
     try{
         const types=(node.getOutputNodes?.(0)||[]).map(n=>n.comfyClass||n.type);
-        if(types.some(t=>/^TextEncodeQwenImage/.test(t)))return "qwen";
+        if(types.some(t=>t==="MintxmaxQwenImageEncoder"||/^TextEncodeQwenImage/.test(t)))return "qwen";
         if(types.includes("CLIPTextEncodeSDXL"))return "clip";
     }catch{ /* The graph can be temporarily detached during restoration. */ }
     return null;
