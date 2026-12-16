@@ -9,6 +9,7 @@ from .lora_manager import MintxmaxLoRAManager
 from .attention_optimizer import MintxmaxAttentionOptimizer
 from .smart_prompt import MintxmaxSmartPrompt
 from .seed_controller import MintxmaxSeedController
+from .resolution_manager import MintxmaxResolutionManager
 
 # Register the pack's HTTP endpoints once, on package import.
 from . import browser, model_browser, hf_download, lora_library
@@ -27,6 +28,7 @@ _NODES = (
     ("MintxmaxAttentionOptimizer", MintxmaxAttentionOptimizer, "Mintxmax Attention Optimizer"),
     ("MintxmaxSmartPrompt", MintxmaxSmartPrompt, "Mintxmax Smart Prompt"),
     ("MintxmaxSeedController", MintxmaxSeedController, "Mintxmax Seed Controller"),
+    ("MintxmaxResolutionManager", MintxmaxResolutionManager, "Mintxmax Resolution Manager"),
 )
 
 NODE_CLASS_MAPPINGS = {key: cls for key, cls, _ in _NODES}
