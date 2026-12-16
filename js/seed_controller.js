@@ -51,23 +51,33 @@ function receipt(job,nodeId,owner){
     const samplers=Object.entries(graph).filter(([,n])=>
         ["KSampler","KSamplerAdvanced"].includes(n.class_type)&&
         link(n.inputs.seed??n.inputs.noise_seed)===String(nodeId));
-    const results=[];
+    const groups=new Map();
     for(const [outId,output] of Object.entries(job.outputs||{})){
         const input=graph[outId]?.inputs;
-        const decode=graph[link(input?.images??input?.image)];
+        const decoderId=link(input?.images??input?.image);
+        const decode=graph[decoderId];
         if(!["VAEDecode","VAEDecodeTiled"].includes(decode?.class_type))continue;
         const samplerId=link(decode.inputs.samples);
         if(!samplers.some(([id])=>id===samplerId))continue;
-        const file=output?.images?.[0];
-        if(!file?.filename||!["temp","output"].includes(file.type))continue;
-        results.push(file);
+        if(!Array.isArray(output?.images))continue;
+        // SaveImage and PreviewImage often receive the same decoded batch.
+        // Match by decoder and batch index before considering a preview fallback.
+        const size=output.images.length;
+        output.images.slice(0,36).forEach((file,index)=>{
+            if(!file?.filename||!["temp","output"].includes(file.type))return;
+            const key=decoderId+":"+index;
+            if(!groups.has(key))groups.set(key,{index,size,files:[]});
+            groups.get(key).files.push(file);
+        });
     }
-    const file=results.find(f=>f.type==="output")||results[0];
-    return {snapshot,file};
+    const images=Array.from(groups.values()).slice(0,36);
+    for(const group of images)
+        group.files.sort((a,b)=>Number(b.type==="output")-Number(a.type==="output"));
+    return {snapshot,images,file:images[0]?.files[0]};
 }
 async function thumbnail(file){
     const query=new URLSearchParams({filename:file.filename,subfolder:file.subfolder||"",type:file.type});
-    const res=await api.fetchApi("/view?"+query);
+    const res=await api.fetchApi("/view?"+query,{cache:"no-store"});
     if(!res.ok)throw Error("Image unavailable");
     const bitmap=await createImageBitmap(await res.blob());
     try{
@@ -129,6 +139,12 @@ function controller(node,name){
     .push{margin-right:auto}
     #note,small{font-size:11px;color:var(--muted)}
     #note{margin-top:5px;overflow-wrap:anywhere}
+    #recent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+    .recentItem{position:relative;padding:3px;overflow:hidden;border-radius:7px;text-align:center}
+    .recentItem:hover{border-color:var(--mint)}
+    .recentItem img{display:block;object-fit:contain;width:100%;height:74px;background:#101513;border-radius:4px}
+    .recentItem span{display:block;margin-top:4px;font:10px/1.3 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--mint)}
+    .recentItem small{position:absolute;right:5px;top:5px;padding:1px 4px;border-radius:4px;background:#101513dc;color:white}
     #note.error{color:#ffc391}
     #advanced{margin-top:8px;padding-top:8px;border-top:1px solid #344139}
     #advanced .line{margin-bottom:6px}
@@ -163,6 +179,7 @@ function controller(node,name){
         <button id="history" class="accent">History</button><span class="push"></span>
         <button id="options">Settings</button>
       </div>
+      <div id="recent" aria-label="Recent results. Click an image to restore its seed." hidden></div>
       <div id="advanced" hidden>
         <div class="line"><label for="digits">Random digits</label><input id="digits" type="number" min="1" max="19" step="1"></div>
         <div class="line"><label for="secondary">Secondary</label><input id="secondary" inputmode="numeric" aria-label="Secondary seed"><button id="roll2">New</button></div>
@@ -181,6 +198,7 @@ function controller(node,name){
     let state=parse({seed:"8718499852",mode:"random",digits:16,compact:true});
     let entries=[],compare=false,sequence=0,storageId="",removed=false;
     const selected=new Set();
+    const extraHeight=()=>entries.some(r=>r.thumb)?124:0;
     function note(text="",error=false){
         $("note").hidden=!text;$("note").textContent=text;$("note").className=error?"error":"";
     }
@@ -203,11 +221,35 @@ function controller(node,name){
         }catch{entries=[];}
     }
     function persist(){
-        try{localStorage.setItem(storageId,JSON.stringify(entries));}
-        catch{
-            try{localStorage.setItem(storageId,JSON.stringify(entries.map(r=>({...r,thumb:""}))));}
-            catch{}
-            note("Storage full. Thumbnails retained for this session only.",true);
+        // Keep recent thumbnails first if the browser storage quota is low.
+        for(const limit of [36,18,9,3,0]){
+            try{
+                const saved=entries.map((r,i)=>i<limit?r:{...r,thumb:""});
+                localStorage.setItem(storageId,JSON.stringify(saved));
+                if(limit<36)note("Storage low. Older thumbnails are session-only.",true);
+                return;
+            }catch{ /* Retry with fewer stored images. */ }
+        }
+        note("History storage unavailable. Results are session-only.",true);
+    }
+    function recent(){
+        const strip=$("recent");
+        strip.replaceChildren();
+        const photos=entries.filter(r=>r.thumb).slice(0,3);
+        strip.hidden=!photos.length;
+        for(const row of photos){
+            const seed=row.snapshot.seed;
+            const item=button("","Restore and lock seed "+seed,()=>restore(row.snapshot));
+            item.className="recentItem";
+            item.setAttribute("aria-label",item.title);
+            const picture=el("img");picture.alt="Result for seed "+seed;picture.src=row.thumb;
+            item.append(picture,el("span",seed));
+            if(row.batchSize>1)item.append(el("small",(row.index+1)+"/"+row.batchSize));
+            strip.append(item);
+        }
+        if(photos.length&&node.graph&&node.setSize&&node.size){
+            const minimum=(state.compact?174:312)+extraHeight();
+            if(node.size[1]<minimum)node.setSize([Math.max(node.size[0],400),minimum]);
         }
     }
     function draw(){
@@ -221,6 +263,7 @@ function controller(node,name){
         $("advanced").hidden=state.compact;
         $("history").textContent=entries.length?"History · "+entries.length:"History";
         $("previous").disabled=!entries.some(r=>r.snapshot.seed!==state.seed);
+        recent();
         if(state.strength>0 && state.compact)note("Variation "+Math.round(state.strength*100)+"% · "+state.secondary);
     }
     function save(){
@@ -228,10 +271,10 @@ function controller(node,name){
     }
     function adjust(){
         if(!node.graph||!node.setSize)return;
-        node.setSize([Math.max(node.size[0],400),state.compact?174:312]);
+        node.setSize([Math.max(node.size[0],400),(state.compact?174:312)+extraHeight()]);
     }
     const widget=node.addDOMWidget(name,"MINTXMAX_SEED",host,{
-        socketless:true,serialize:true,hideOnZoom:false,getMinHeight:()=>state.compact?100:235,
+        socketless:true,serialize:true,hideOnZoom:false,getMinHeight:()=>(state.compact?100:235)+extraHeight(),
         getValue:()=>JSON.stringify(state),
         setValue(value){if(value){state=parse(value);note();read();draw();}}
     });
@@ -309,6 +352,8 @@ function controller(node,name){
             }
             line.append(checkbox,el("strong",s.seed));
             card.append(pic,line,stamp);
+            if(row.batchSize>1)card.append(el("small","Batch image "+(row.index+1)+" of "+row.batchSize));
+            if(row.filename)pic.title=row.filename;
             if(s.strength>0)card.append(el("small",Math.round(s.strength*100)+"% · "+s.secondary));
             card.append(action);cards.append(card);
         }
@@ -331,14 +376,26 @@ function controller(node,name){
             if(obsolete())return;
             const match=receipt(job,sourceId,owner);
             if(!match)return;
-            let thumb="";
-            if(match.file&&photos()){
-                try{thumb=await thumbnail(match.file);}catch{ /* Keep the seed even if the file expired. */ }
+            const rows=[];
+            const groups=photos()&&match.images.length?match.images:[{files:[],index:0,size:1}];
+            for(const group of groups){
+                if(obsolete())return;
+                let thumb="",filename="";
+                for(const file of group.files){
+                    try{
+                        thumb=await thumbnail(file);
+                        filename=file.filename;
+                        break;
+                    }catch{ /* Try the corresponding preview if the saved file expired. */ }
+                }
+                rows.push({job:rows.length?jobId+":"+rows.length:jobId,run:jobId,
+                    time,thumb,filename,index:group.index,batchSize:group.size,snapshot:match.snapshot});
             }
             if(obsolete())return;
             read();
-            const row={job:jobId,time,thumb,snapshot:match.snapshot};
-            entries=[row,...entries.filter(r=>r.job!==jobId)].sort((a,b)=>b.time-a.time).slice(0,36);
+            entries=[...rows,...entries.filter(r=>(r.run||r.job)!==jobId)]
+                .sort((a,b)=>b.time-a.time).slice(0,36);
+            recent();
             for(const id of selected)if(!entries.some(r=>r.job===id))selected.delete(id);
             persist();
             // A queued result must not overwrite a seed being edited for the next run.
