@@ -1,7 +1,7 @@
 # ComfyUI-Mintxmax
 A creative suite of custom ComfyUI nodes for designers and AI creators.
 
-Seven custom nodes targeting ComfyUI 0.46.0 and frontend 1.59.6. [Attention Optimizer](ATTENTION.md) selects Comfy Kitchen INT8 or PyTorch attention on one model branch.
+Eight custom nodes targeting ComfyUI 0.46.0 and frontend 1.59.6. [Attention Optimizer](ATTENTION.md) selects Comfy Kitchen INT8 or PyTorch attention on one model branch.
 
 ## Install on Vast.ai
 
@@ -41,6 +41,7 @@ Restart ComfyUI and hard-refresh the browser again. Keep a single installation. 
 |---|---|---|
 | Mintxmax Text Echo | Mintxmax | text_echo.py |
 | Mintxmax Load Image | MintxmaxLoadImage | load_image.py |
+| [Mintxmax Load Image mini](IMAGE_MINI.md) | MintxmaxLoadImageMini | load_image_mini.py |
 | Mintxmax Load Diffusion Model | MintxmaxLoadDiffusionModel | diffusion.py |
 | Mintxmax Load Text Encoder | MintxmaxLoadTextEncoder | text_encoder.py |
 | Mintxmax Load VAE | MintxmaxLoadVAE | vae.py |

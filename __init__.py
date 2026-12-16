@@ -1,6 +1,7 @@
 """Mintxmax master registry. Keep workflow identifiers stable across releases."""
 from .text_echo import Mintxmax
 from .load_image import MintxmaxLoadImage
+from .load_image_mini import MintxmaxLoadImageMini
 from .diffusion import MintxmaxLoadDiffusionModel
 from .text_encoder import MintxmaxLoadTextEncoder
 from .vae import MintxmaxLoadVAE
@@ -16,6 +17,7 @@ WEB_DIRECTORY = "./js"
 _NODES = (
     ("Mintxmax", Mintxmax, "Mintxmax Text Echo"),
     ("MintxmaxLoadImage", MintxmaxLoadImage, "Mintxmax Load Image"),
+    ("MintxmaxLoadImageMini", MintxmaxLoadImageMini, "Mintxmax Load Image mini"),
     ("MintxmaxLoadDiffusionModel", MintxmaxLoadDiffusionModel, "Mintxmax Load Diffusion Model"),
     ("MintxmaxLoadTextEncoder", MintxmaxLoadTextEncoder, "Mintxmax Load Text Encoder"),
     ("MintxmaxLoadVAE", MintxmaxLoadVAE, "Mintxmax Load VAE"),
