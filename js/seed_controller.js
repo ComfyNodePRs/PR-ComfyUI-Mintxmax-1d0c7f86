@@ -59,11 +59,12 @@ function receipt(job,nodeId,owner){
         if(!["VAEDecode","VAEDecodeTiled"].includes(decode?.class_type))continue;
         const samplerId=link(decode.inputs.samples);
         if(!samplers.some(([id])=>id===samplerId))continue;
-        if(!Array.isArray(output?.images))continue;
+        const frames=output?.images??output?.mintxmax_frames;
+        if(!Array.isArray(frames))continue;
         // SaveImage and PreviewImage often receive the same decoded batch.
         // Match by decoder and batch index before considering a preview fallback.
-        const size=output.images.length;
-        output.images.slice(0,36).forEach((file,index)=>{
+        const size=frames.length;
+        frames.slice(0,36).forEach((file,index)=>{
             if(!file?.filename||!["temp","output"].includes(file.type))return;
             const key=decoderId+":"+index;
             if(!groups.has(key))groups.set(key,{index,size,files:[]});
