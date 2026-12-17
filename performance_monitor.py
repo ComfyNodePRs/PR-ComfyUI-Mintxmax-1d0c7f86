@@ -18,7 +18,7 @@ class MintxmaxPerformanceMonitor:
     CATEGORY = "Mintxmax"
     FUNCTION = "monitor"
     RETURN_TYPES = ()
-    SEARCH_ALIASES = ["Run Timer", "GPU monitor", "benchmark", "rental cost"]
+    SEARCH_ALIASES = ["Run Timer", "GPU monitor", "performance history"]
     DESCRIPTION = "Independent run timer and resource monitor. Add to the canvas without connecting it."
 
     @classmethod

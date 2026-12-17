@@ -1,18 +1,16 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { mxPanel } from "./mx/theme.js";
-import { begin, clock, cost, finish, progress, stage, step } from "./mx/performance.js";
+import { begin, clock, finish, progress, stage, step } from "./mx/performance.js";
 
 const ID="MintxmaxPerformanceMonitor", clients=new Set(),history=[];
 const now=()=>performance.now();
-let live=null,stats={},session=null,tick,poll,flight,planRequest,fallback;
+let live=null,stats={},tick,poll,flight,planRequest,fallback;
 let lastPaint=0;
 const valid=value=>Number.isFinite(value);
 const unit=(n,u)=>valid(n)?n+u:"—";
 const gib=n=>valid(n)?(n/1024).toFixed(2):"—";
 const memory=(a,b)=>valid(a)&&valid(b)?gib(a)+" / "+gib(b)+" GiB":"—";
-const usd=n=>valid(n)?"$"+n.toFixed(4):"—";
-const elapsed=()=>Math.max(0,(Date.now()-(session??Date.now()))/1000);
 function paint(force=false){
     if(!force&&now()-lastPaint<95)return;
     lastPaint=now();
@@ -87,17 +85,12 @@ function receive(e){
         }
     }
     if(e.type==="progress")step(live,d.node??live.current,t,d.value,d.max);
-    if(e.type==="executed"){
-        const imgs=d.output?.mintxmax_frames??d.output?.images;
-        if(Array.isArray(imgs)&&!live.cached.has(String(d.node)))live.images=Math.max(live.images,imgs.length);
-    }
     paint();
 }
 const events=["execution_start","execution_success","execution_error","execution_interrupted",
-    "execution_cached","executing","executed","progress","progress_state","reconnecting"];
+    "execution_cached","executing","progress","progress_state","reconnecting"];
 function subscribe(fn){
     if(clients.has(fn))return;
-    session??=Date.now();
     clients.add(fn);
     if(clients.size===1){
         for(const e of events)api.addEventListener(e,receive);
@@ -116,16 +109,16 @@ function mount(node){
     host.style.cssText="width:100%;height:100%;pointer-events:auto";
     root.innerHTML=`<style>
     main{height:100%;display:flex;flex-direction:column;gap:6px;padding:8px}
-    header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
     time{font:600 24px var(--mono);color:var(--mx-gold)}
     progress{width:100%;height:6px;accent-color:var(--mx-blue);flex:none}
     #task{flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:50px}
     section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
     section div{display:flex;flex-direction:column;background:var(--mx-canvas);padding:6px 8px;border-radius:6px}
     output{font:500 12px var(--mono);color:var(--mx-white);overflow-wrap:anywhere}
-    small{color:var(--mx-muted)}#budgetWarn{color:var(--mx-gold)}
+    small{color:var(--mx-muted)}
     dialog{width:min(710px,95vw);height:min(760px,90vh)}
-    nav{margin:12px 0}input{width:94px}article{margin:12px 0;overflow-wrap:anywhere}
+    article{margin:12px 0;overflow-wrap:anywhere}
     #bars{display:flex;height:70px;align-items:end;gap:4px;background:var(--mx-canvas);padding:6px}
     #bars button{flex:1;min-height:4px;padding:0;border:0;background:var(--mx-blue)}
     #bars button.on{background:var(--mx-gold)}
@@ -143,34 +136,18 @@ function mount(node){
         <div><small>System RAM</small><output id="ram"></output></div>
         <div><small>Previous · average</small><output id="avg"></output></div>
       </section>
-      <footer><small id="speed"></small><output id="price"></output></footer>
-      <small id="budgetWarn" hidden></small>
+      <footer><small id="speed"></small></footer>
     </main>
     <dialog>
-      <header><b>Performance history</b><button id="export">Export JSON</button><button id="close">Done</button></header>
-      <nav><label>USD / hour <input id="rate" type="number" min="0" step=".001"></label>
-      <label>Budget USD <input id="budget" type="number" min="0" step=".01"></label>
-      <button id="reset">Reset session</button></nav>
-      <output id="session"></output><br>
-      <small>Session includes idle time since opening the monitor or resetting. Zero disables the budget warning. Estimates use the current rate.</small>
+      <header><b>Performance history</b><button id="reset">Clear history</button><button id="close">Done</button></header>
       <article id="bars" aria-label="Elapsed seconds, oldest first"></article>
       <div id="runs"></div><article id="breakdown"></article>
-      <small>Times per node are browser estimates. Peak VRAM is sampled. Image count uses the largest observed output batch.</small>
+      <small>Times per node are browser estimates. Peak VRAM is sampled.</small>
     </dialog>`;
     mxPanel(root,"performance_monitor");
     const $=id=>root.getElementById(id),dialog=root.querySelector("dialog");
     const put=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value};
-    let rate=.314,budget=0,selected=null,shown;
-    function restore(){
-        const config=node.properties?.mxPerformance;
-        rate=valid(config?.rate)&&config.rate>=0?config.rate:.314;
-        budget=valid(config?.budget)&&config.budget>=0?config.budget:0;
-        $("rate").value=rate;$("budget").value=budget;shown=null;
-    }
-    function report(r){
-        const amount=cost(r.seconds,rate);
-        return {...r,computeUSD:amount,perImageUSD:r.images?amount/r.images:null};
-    }
+    let selected=null,shown;
     function details(){
         const box=$("breakdown"),bars=$("bars"),runs=$("runs");
         box.replaceChildren();bars.replaceChildren();runs.replaceChildren();
@@ -190,9 +167,8 @@ function mount(node){
             line.className="row";name.textContent=key;out.textContent=value;
             line.append(name,out);box.append(line);
         }
-        const r=report(selected);
+        const r=selected;
         row(r.state+" · "+r.cached+" cached",clock(r.seconds));
-        row("Run estimate · per image",usd(r.computeUSD)+" · "+usd(r.perImageUSD));
         row("Peak VRAM",valid(r.peak)?gib(r.peak)+" GiB":"—");
         for(const [key,value] of Object.entries(r.stages))row(key,clock(value));
         if(r.rows.length){
@@ -222,43 +198,24 @@ function mount(node){
         const eta=part>0&&part<1?seconds*(1-part)/part:null;
         put("speed",speed?speed.toFixed(2)+" it/s · step ETA "+clock((n.max-n.value)/speed):
             live?"Run ETA "+clock(eta):"Peak "+(valid(latest?.peak)?gib(latest.peak)+" GiB":"—"));
-        put("price","Run ≈ "+usd(cost(seconds,rate)));
-        const total=cost(elapsed(),rate);
-        $("budgetWarn").hidden=!(budget>0&&total>=budget);
-        if(!$("budgetWarn").hidden)put("budgetWarn","Session budget reached · "+usd(total));
         if(dialog.open){
             $("reset").disabled=!!live;
-            put("session","Session "+clock(elapsed())+" · "+usd(total)+" · "+history.length+" runs");
             if(shown!==latest){shown=latest;selected=latest;details()}
         }
     }
     $("details").onclick=()=>{dialog.showModal();selected=history[0];shown=history[0];details();update()};
     $("close").onclick=()=>dialog.close();
-    $("rate").onchange=$("budget").onchange=()=>{
-        const a=$("rate").valueAsNumber,b=$("budget").valueAsNumber;
-        if(valid(a)&&a>=0&&valid(b)&&b>=0){
-            node.properties.mxPerformance={rate:a,budget:b};node.graph?.change?.();
-        }
-        restore();update();
-    };
     $("reset").onclick=()=>{
-        if(live||!confirm("Clear this tab’s monitor history and restart the cost clock?"))return;
-        session=Date.now();history.length=0;selected=null;details();update();
-    };
-    $("export").onclick=()=>{
-        const reportData={rateUSD:rate,budgetUSD:budget,sessionSeconds:elapsed(),sessionUSD:cost(elapsed(),rate),
-            runs:history.map(report)};
-        const url=URL.createObjectURL(new Blob([JSON.stringify(reportData,null,2)],{type:"application/json"}));
-        const link=document.createElement("a");link.href=url;link.download="Mintxmax-benchmark.json";
-        dialog.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+        if(live||!confirm("Clear this tab’s monitor history?"))return;
+        history.length=0;selected=null;details();update();
     };
     node.addDOMWidget("performance","MINTXMAX_MONITOR",host,{serialize:false,hideOnZoom:false,getMinHeight:()=>258});
     const add=node.onAdded,remove=node.onRemoved,configure=node.onConfigure;
     node.onAdded=function(...args){const result=add?.apply(this,args);subscribe(update);return result};
-    node.onConfigure=function(...args){const result=configure?.apply(this,args);restore();update();return result};
+    node.onConfigure=function(...args){const result=configure?.apply(this,args);update();return result};
     node.onRemoved=function(...args){unsubscribe(update);if(dialog.open)dialog.close();return remove?.apply(this,args)};
     node.setSize([Math.max(380,node.size[0]),Math.max(280,node.size[1])]);
-    restore();update();if(node.graph)subscribe(update);
+    update();if(node.graph)subscribe(update);
 }
 app.registerExtension({name:"Mintxmax.PerformanceMonitor",nodeCreated(node){
     if(node.comfyClass===ID)mount(node);

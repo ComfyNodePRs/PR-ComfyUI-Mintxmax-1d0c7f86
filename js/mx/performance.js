@@ -1,5 +1,4 @@
 // Pure event accounting. Timings below the run level use browser receipt times.
-export const cost=(seconds,rate)=>seconds*rate/3600;
 export const clock=s=>{
     if(!Number.isFinite(s))return "—";
     const ticks=Math.round(Math.max(0,s)*10);
@@ -15,7 +14,7 @@ export function stage(type){
 }
 export function begin(data,now,types){
     return {id:data.prompt_id,stamp:data.timestamp,start:now,types,plan:[],cached:new Set(),
-        nodes:new Map(),peak:null,images:0,current:null};
+        nodes:new Map(),peak:null,current:null};
 }
 export function step(run,id,now,value=0,max=1,finished=false){
     if(id==null)return;
@@ -55,6 +54,6 @@ export function finish(run,now,data,state){
     }).sort((a,b)=>b.seconds-a.seconds);
     const stages={};
     for(const r of rows)stages[r.stage]=(stages[r.stage]||0)+r.seconds;
-    return {at:new Date().toISOString(),state,seconds,images:run.images,peak:run.peak,
+    return {at:new Date().toISOString(),state,seconds,peak:run.peak,
         cached:run.cached.size,rows,stages};
 }
