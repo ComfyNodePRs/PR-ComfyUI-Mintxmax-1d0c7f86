@@ -1,7 +1,7 @@
 # ComfyUI-Mintxmax
 A creative suite of custom ComfyUI nodes for designers and AI creators.
 
-Fourteen custom nodes targeting ComfyUI 0.46.0 and frontend 1.59.6. [Attention Optimizer](ATTENTION.md) selects Comfy Kitchen INT8 or PyTorch attention on one model branch.
+Fifteen custom nodes targeting ComfyUI 0.46.0 and frontend 1.59.6. [Attention Optimizer](ATTENTION.md) selects Comfy Kitchen INT8 or PyTorch attention on one model branch.
 
 ## Install on Vast.ai
 
@@ -53,6 +53,7 @@ Restart ComfyUI and hard-refresh the browser again. Keep a single installation. 
 | [Mintxmax Qwen Image Encoder](QWEN_ENCODER.md) | MintxmaxQwenImageEncoder | qwen_image_encoder.py |
 | [Mintxmax Advanced Sampler](SAMPLER.md) | MintxmaxAdvancedSampler | advanced_sampler.py |
 | [Mintxmax Image Viewer](VIEWER.md) | MintxmaxImageViewer | image_viewer.py |
+| [Mintxmax Product Identity Restore](RESTORE.md) | MintxmaxProductIdentityRestore | product_restore.py |
 
 Text Echo returns its input unchanged. See the other included guides for model selection, local libraries, optional network features and testing limitations.
 

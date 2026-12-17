@@ -13,6 +13,7 @@ from .resolution_manager import MintxmaxResolutionManager
 from .qwen_image_encoder import MintxmaxQwenImageEncoder
 from .advanced_sampler import MintxmaxAdvancedSampler
 from .image_viewer import MintxmaxImageViewer
+from .product_restore import MintxmaxProductIdentityRestore
 
 # Register the pack's HTTP endpoints once, on package import.
 from . import browser, model_browser, hf_download, lora_library
@@ -35,6 +36,7 @@ _NODES = (
     ("MintxmaxQwenImageEncoder", MintxmaxQwenImageEncoder, "Mintxmax Qwen Image Encoder"),
     ("MintxmaxAdvancedSampler", MintxmaxAdvancedSampler, "Mintxmax Advanced Sampler"),
     ("MintxmaxImageViewer", MintxmaxImageViewer, "Mintxmax Image Viewer"),
+    ("MintxmaxProductIdentityRestore", MintxmaxProductIdentityRestore, "Mintxmax Product Identity Restore"),
 )
 
 NODE_CLASS_MAPPINGS = {key: cls for key, cls, _ in _NODES}
