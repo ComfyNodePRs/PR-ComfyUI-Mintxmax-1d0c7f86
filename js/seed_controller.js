@@ -56,7 +56,7 @@ function receipt(job,nodeId,owner){
     for(const [outId,output] of Object.entries(job.outputs||{})){
         const input=graph[outId]?.inputs;
         let decoderId=link(input?.images??input?.image);
-        if(graph[decoderId]?.class_type==="MintxmaxProductIdentityRestore")
+        if(["MintxmaxProductIdentityRestore","MintxmaxAutoLabelRestore"].includes(graph[decoderId]?.class_type))
             decoderId=link(graph[decoderId].inputs.photo);
         const decode=graph[decoderId];
         if(!["VAEDecode","VAEDecodeTiled"].includes(decode?.class_type))continue;
