@@ -1,0 +1,14 @@
+# Keep development and local artifacts out of published packages.
+.github/
+.git/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.zip
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.gguf
+*.part
