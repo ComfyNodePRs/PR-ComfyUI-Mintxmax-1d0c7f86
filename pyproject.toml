@@ -1,0 +1,16 @@
+[project]
+name = "mintxmax"
+description = "Creative ComfyUI nodes for designers and AI creators: model loading, workflow utilities, image viewing and product artwork restoration."
+version = "1.0.0"
+license = { file = "LICENSE" }
+dependencies = ["numpy", "Pillow", "aiohttp", "scipy", "transformers", "safetensors", "psutil", "av"]
+
+[project.urls]
+Repository = "https://github.com/mintxmax/ComfyUI-Mintxmax"
+Documentation = "https://github.com/mintxmax/ComfyUI-Mintxmax#readme"
+"Bug Tracker" = "https://github.com/mintxmax/ComfyUI-Mintxmax/issues"
+
+[tool.comfy]
+PublisherId = "mintxmax"
+DisplayName = "Mintxmax"
+Icon = "https://raw.githubusercontent.com/mintxmax/ComfyUI-Mintxmax/main/js/assets/branding/mintxmax-logo.png"

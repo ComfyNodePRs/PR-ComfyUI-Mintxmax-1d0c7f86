@@ -1,9 +1,7 @@
 """Run with the ComfyUI Python interpreter. Never install packages on node import."""
 import hashlib
-import importlib.util
 import os
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -33,29 +31,19 @@ def main():
     import folder_paths
     if tuple(map(int,torch.__version__.split("+")[0].split(".")[:3])) < (2,5,1):
         raise RuntimeError("Use ComfyUI with PyTorch 2.5.1 or later.")
-    dest=Path(folder_paths.models_dir)/"mintxmax"/"xfeat.safetensors"
-    download(dest)
-    requirements=[]
-    if importlib.util.find_spec("cv2") is None:
-        requirements.append("opencv-python-headless==4.11.0.86")
     try:
+        import cv2
+        from safetensors.torch import load_file
         from kornia.feature.xfeat import XFeat
-    except ImportError:
-        requirements.extend(["kornia==0.9.2","kornia-rs==0.2.0"])
-    if importlib.util.find_spec("safetensors") is None:
-        requirements.append("safetensors>=0.5")
-    if requirements:
-        subprocess.check_call([sys.executable,"-m","pip","install","--no-deps",*requirements])
-    code = """
-import sys, cv2
-from safetensors.torch import load_file
-from kornia.feature.xfeat import XFeat
-cv2.SIFT_create()
-assert hasattr(cv2,'USAC_MAGSAC'), 'Update OpenCV to 4.11 or later'
-XFeat().net.load_state_dict(load_file(sys.argv[1]))
-print('Mintxmax Auto Label Restore ready. Restart ComfyUI.')
-"""
-    subprocess.check_call([sys.executable,"-c",code,str(dest)])
+    except ImportError as exc:
+        raise RuntimeError("Install optional dependencies using the manual commands in AUTO_LABEL.md.") from exc
+    if not hasattr(cv2, "USAC_MAGSAC"):
+        raise RuntimeError("Use an OpenCV build with USAC_MAGSAC support. See AUTO_LABEL.md.")
+    cv2.SIFT_create()
+    dest = Path(folder_paths.models_dir)/"mintxmax"/"xfeat.safetensors"
+    download(dest)
+    XFeat().net.load_state_dict(load_file(str(dest), device="cpu"))
+    print("Mintxmax Auto Label Restore ready. Restart ComfyUI.")
 
 
 if __name__=="__main__":
