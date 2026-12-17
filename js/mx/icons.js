@@ -1,6 +1,7 @@
 // Original single-stroke glyphs on a 16 unit grid.
 const layers="M1 5 8 1.5 15 5 8 8.5Z M1 8.3 8 11.8 15 8.3 M1 11.4 8 15 15 11.4";
 const paths={
+    MintxmaxPerformanceMonitor:"M2 12a7 7 0 1 1 12 0 M8 10 12 5 M4 13H12",
     MintxmaxAutoLabelRestore:"M2 6V2H6 M10 2H14V6 M14 10V14H10 M6 14H2V10 M5 8 7 10 11 6",
     MintxmaxProductIdentityRestore:"M2 3 13 1 15 13 3 15Z M5 6 11 5 M6 9 10 8 M6 12 9 11",
     Mintxmax:layers,
