@@ -1,8 +1,5 @@
 """Read-only performance data for an unconnected frontend monitor."""
 import asyncio
-import os
-import shutil
-import subprocess
 import time
 
 from aiohttp import web
@@ -29,52 +26,37 @@ class MintxmaxPerformanceMonitor:
         return ()
 
 
-def _number(s):
-    try:
-        return int(s)
-    except (TypeError, ValueError):
-        return None
-
-
 def _read_gpu():
-    # Respect CUDA visibility. Prefer UUID over physical indices on rented GPUs.
-    uuid = None
-    memory = {}
+    data = {}
     try:
         import torch
-        if torch.cuda.is_available():
-            idx = torch.cuda.current_device()
-            props = torch.cuda.get_device_properties(idx)
-            uuid = getattr(props, "uuid", None)
-            free, total = torch.cuda.mem_get_info(idx)
-            memory = dict(used=(total-free)//1048576, total=total//1048576)
-        else:
-            return {}
+        if not torch.cuda.is_available():
+            return data
+        idx = torch.cuda.current_device()
+        free, total = torch.cuda.mem_get_info(idx)
+        data.update(used=(total-free)//1048576, total=total//1048576)
+        uuid = getattr(torch.cuda.get_device_properties(idx), "uuid", None)
+        if not uuid:
+            return data
+        import pynvml as nv
+        nv.nvmlInit()
+        try:
+            # Physical indices can differ from the visible CUDA device order.
+            uid = str(uuid)
+            if not uid.startswith(("GPU-", "MIG-")):
+                uid = "GPU-" + uid
+            handle = nv.nvmlDeviceGetHandleByUUID(uid)
+            try:
+                data["gpu"] = int(nv.nvmlDeviceGetUtilizationRates(handle).gpu)
+            except nv.NVMLError:
+                pass
+            data["temp"] = int(nv.nvmlDeviceGetTemperature(handle, nv.NVML_TEMPERATURE_GPU))
+        finally:
+            nv.nvmlShutdown()
     except Exception:
-        idx = 0
-    tool = shutil.which("nvidia-smi")
-    if not tool:
-        return memory
-    command = [tool, "--query-gpu=uuid,index,utilization.gpu,memory.used,memory.total,temperature.gpu",
-               "--format=csv,noheader,nounits"]
-    try:
-        rows = subprocess.run(command, capture_output=True, text=True, timeout=1.5, check=True).stdout
-    except (OSError, subprocess.SubprocessError):
-        return memory
-    visible = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")
-    device = visible[idx].strip() if idx < len(visible) else ""
-    valid = [[part.strip() for part in line.split(",")] for line in rows.splitlines() if line.count(",")==5]
-    for uid, index, gpu, used, total, temp in valid:
-        if uuid:
-            match = uid.removeprefix("GPU-").lower() == str(uuid).removeprefix("GPU-").lower()
-        else:
-            match = len(valid)==1 or (uid.startswith(device) if device.startswith("GPU-")
-                                      else index==(device or str(idx)))
-        if match:
-            return dict(gpu=_number(gpu), temp=_number(temp),
-                        used=_number(used) if _number(used) is not None else memory.get("used"),
-                        total=_number(total) or memory.get("total"))
-    return memory
+        # Monitoring is optional on CPU-only hosts and restricted GPU rentals.
+        pass
+    return data
 
 
 def _sample_system():

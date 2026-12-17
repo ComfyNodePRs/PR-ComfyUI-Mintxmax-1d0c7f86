@@ -1,12 +1,10 @@
 """Single-product artwork registration. No model calls at pack import or image uploads."""
-import hashlib
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 import torch
 
-CHECKSUM = "d094564230ecab7d3984c0fae055dce9e80050c0fd2fdcf96b165576af5e8571"
+from .model_safety import checkpoint, read_checkpoint
 
 
 class Uncertain(ValueError):
@@ -19,14 +17,13 @@ def require(ok, reason):
 
 
 @lru_cache(maxsize=1)
-def model(path, mtime):
+def model(models, mtime):
     from kornia.feature.xfeat import XFeat
-    from safetensors.torch import load_file
-    require(hashlib.sha256(Path(path).read_bytes()).hexdigest() == CHECKSUM,
-            "XFeat checkpoint mismatch. Run install_auto.py again.")
+    from safetensors.torch import load
+    data = read_checkpoint(models)
     with torch.random.fork_rng(devices=[]):
         net = XFeat(top_k=3000).eval()
-    net.net.load_state_dict(load_file(path, device="cpu"))
+    net.net.load_state_dict(load(data))
     return net
 
 
@@ -217,9 +214,9 @@ class MintxmaxAutoLabelRestore:
         try:
             import cv2 as cv
             import folder_paths
-            path = Path(folder_paths.models_dir)/"mintxmax"/"xfeat.safetensors"
-            require(path.is_file(),"Missing XFeat. Run install_auto.py and restart.")
-            net = model(str(path),path.stat().st_mtime_ns)
+            path = checkpoint(folder_paths.models_dir)
+            require(path.is_file(),"Missing XFeat. Run install_auto.py --download and restart.")
+            net = model(str(folder_paths.models_dir), path.stat().st_mtime_ns)
             def frame(t,i):
                 require(len(t) in (1,len(photo)),"Use one reference or a matching batch.")
                 return t[i if len(t)>1 else 0].detach().cpu().float().numpy()

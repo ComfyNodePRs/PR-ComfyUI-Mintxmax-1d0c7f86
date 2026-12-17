@@ -32,7 +32,14 @@ def resolve(name, names=None):
         name=matches[0]
     if Path(name).is_absolute() or ".." in Path(name).parts:
         raise ValueError("Invalid LoRA path.")
-    return Path(folder_paths.get_full_path_or_raise("loras",name))
+    try:
+        path = Path(folder_paths.get_full_path_or_raise("loras", name)).resolve(strict=True)
+        roots = folder_paths.get_folder_paths("loras")
+        if path.is_file() and any(path.is_relative_to(Path(root).resolve()) for root in roots):
+            return path
+    except RuntimeError as exc:
+        raise ValueError("Invalid LoRA link.") from exc
+    raise ValueError("LoRA outside configured folders.")
 
 
 def key(path):
@@ -95,9 +102,11 @@ def inspect(path):
 
 def catalog():
     out=[]
-    for name in folder_paths.get_filename_list("loras"):
+    names = folder_paths.get_filename_list("loras")
+    known = set(names)
+    for name in names:
         try:
-            path=Path(folder_paths.get_full_path_or_raise("loras",name))
+            path=resolve(name, known)
             image=sidecar(path)
             out.append(dict(name=name,size=path.stat().st_size,cover=str(image.stat().st_mtime_ns) if image else None))
         except (ValueError,OSError):
@@ -157,11 +166,18 @@ async def lookup(request):
             path=await asyncio.to_thread(resolve,request.query.get("name"))
             sha=await asyncio.to_thread(digest,key(path))
             url="https://civitai.com/api/v1/model-versions/by-hash/"+sha
-            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as session:
+            async with aiohttp.ClientSession(auto_decompress=False, headers={"Accept-Encoding":"identity"}, timeout=aiohttp.ClientTimeout(total=20)) as session:
                 async with session.get(url,allow_redirects=False) as res:
                     if res.status!=200:
                         raise web.HTTPBadGateway(text="Civitai HTTP "+str(res.status))
-                    doc=await res.json()
+                    if res.content_type != "application/json":
+                        raise ValueError("Invalid Civitai response.")
+                    body = bytearray()
+                    async for chunk in res.content.iter_chunked(65536):
+                        if len(body) + len(chunk) > 2**20:
+                            raise ValueError("Civitai response too large.")
+                        body.extend(chunk)
+                    doc = json.loads(body)
                     return web.json_response(dict(words=words(doc.get("trainedWords"))))
-    except (ValueError,OSError,TimeoutError,aiohttp.ClientError,AttributeError):
+    except (ValueError,OSError,RecursionError,TimeoutError,aiohttp.ClientError,AttributeError):
         raise web.HTTPBadGateway(text="Lookup unavailable. Try local trigger words.")

@@ -12,10 +12,10 @@ cd /workspace/ComfyUI/custom_nodes/Mintxmax
 python -m pip install 'kornia==0.9.2' 'kornia-rs==0.2.0' 'safetensors>=0.5'
 # Only if OpenCV is missing or incompatible (avoid multiple OpenCV distributions):
 # python -m pip install 'opencv-python-headless==4.11.0.86'
-python install_auto.py
+python install_auto.py --download
 ```
 
-For a Manager or ZIP installation, navigate to the actual installed node directory instead. Restart ComfyUI and refresh the browser. The installer fetches the roughly 6 MB XFeat safetensors from https://huggingface.co/kornia/xfeat and verifies the SHA-256 published in the model card. It uses ComfyUI's models directory under mintxmax/xfeat.safetensors. Weights are not bundled. XFeat and the Kornia checkpoint are Apache-2.0. See https://github.com/verlab/accelerated_features and https://huggingface.co/kornia/xfeat for authors and terms.
+For a Manager or ZIP installation, navigate to the actual installed node directory instead. Restart ComfyUI and refresh the browser. Without --download the script only verifies a local installation. Move a damaged file aside manually before reinstalling. With --download the installer fetches the roughly 6 MB XFeat safetensors from https://huggingface.co/kornia/xfeat and verifies the SHA-256 published in the model card. It uses ComfyUI's models directory under mintxmax/xfeat.safetensors. Weights are not bundled. XFeat and the Kornia checkpoint are Apache-2.0. See https://github.com/verlab/accelerated_features and https://huggingface.co/kornia/xfeat for authors and terms.
 
 The setup script uses existing dependencies and does not install or upgrade packages. The optional manual pip commands above can affect packs which pin older versions; review the environment before running them. The tested OpenCV build is opencv-python-headless 4.11.0.86. Matching runs locally on CPU. No photos are sent to a model service.
 

@@ -6,13 +6,14 @@ import re
 import shutil
 import tempfile
 from pathlib import Path
-from urllib.parse import urlsplit, urljoin, quote, unquote
+from urllib.parse import urlsplit, quote, unquote
 
 import aiohttp
 from aiohttp import web
 import folder_paths
 from .model_browser import routes
 from .model_info import read_header
+from .model_safety import check_url, redirect, destination
 
 KEY = Path.home()/".mintxmax-download-key"
 MAX = 100*1024**3
@@ -31,21 +32,15 @@ def authorize(request):
 
 
 def parse_url(value):
-    url=urlsplit(value.strip())
+    url=urlsplit(check_url(value.strip()))
     parts=unquote(url.path).strip("/").split("/")
-    if (url.scheme!="https" or url.netloc!="huggingface.co" or len(parts)<5 or
+    if (url.query not in ("", "download=true", "download=1") or re.fullmatch(r"(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])", parts[-1].split(".")[0].rstrip()) or
+        url.scheme!="https" or url.netloc!="huggingface.co" or len(parts)<5 or
         parts[2] not in ("resolve","blob") or not parts[-1].lower().endswith(".safetensors")
         or any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_. +()-]{0,199}",p) for p in parts)):
         raise ValueError("Use a public huggingface.co/owner/repo/resolve/main/file.safetensors URL.")
     parts[2]="resolve"
     return "https://huggingface.co/"+quote("/".join(parts)),parts[-1]
-
-
-def allowed(url):
-    p=urlsplit(url)
-    return (p.scheme=="https" and p.port in (443,None) and not p.username and not p.password and
-            (p.hostname or "").endswith((".huggingface.co",".hf.co")) or
-            p.scheme=="https" and p.netloc=="huggingface.co")
 
 
 def validate(path):
@@ -62,11 +57,10 @@ async def transfer(url,target):
         timeout=aiohttp.ClientTimeout(total=None,sock_connect=30,sock_read=120)
         async with aiohttp.ClientSession(timeout=timeout,auto_decompress=False) as session:
             for _ in range(6):
-                if not allowed(url):
-                    raise ValueError("Unsupported download host.")
+                check_url(url)
                 async with session.get(url,allow_redirects=False,headers={"Accept-Encoding":"identity"}) as response:
                     if response.status in (301,302,303,307,308):
-                        url=urljoin(url,response.headers.get("Location",""))
+                        url=redirect(url,response.headers.get("Location",""))
                         continue
                     if response.status!=200:
                         raise ValueError("Hugging Face returned HTTP "+str(response.status)+". Public files only.")
@@ -74,6 +68,8 @@ async def transfer(url,target):
                     if not total or total>MAX or total+RESERVE>shutil.disk_usage(target.parent).free:
                         raise ValueError("Unknown length, over 100 GiB, or insufficient disk space.")
                     status["total"]=total
+                    if destination(folder_paths.models_dir, "diffusion_models", target.name) != target:
+                        raise ValueError("Model directory changed.")
                     with tempfile.NamedTemporaryFile(dir=target.parent,prefix=".mx-",suffix=".part",delete=False) as f:
                         temp=Path(f.name)
                         async for chunk in response.content.iter_chunked(1024**2):
@@ -85,6 +81,8 @@ async def transfer(url,target):
                         raise ValueError("Incomplete download.")
                     status["state"]="checking"
                     await asyncio.to_thread(validate,temp)
+                    if destination(folder_paths.models_dir, "diffusion_models", target.name) != target:
+                        raise ValueError("Model directory changed.")
                     os.link(temp,target)
                     status["state"]="complete"
                     return
@@ -115,9 +113,11 @@ async def download(request):
         raise web.HTTPBadRequest(text=str(e)[:160])
     if job and not job.done():
         raise web.HTTPConflict(text="A download is already running.")
-    folder=Path(folder_paths.models_dir)/"diffusion_models"
-    folder.mkdir(exist_ok=True,parents=True)
-    target=folder/name
+    try:
+        target = destination(folder_paths.models_dir, "diffusion_models", name)
+        target.parent.mkdir(exist_ok=True, parents=True)
+    except (OSError, RuntimeError, ValueError):
+        raise web.HTTPBadRequest(text="Unavailable diffusion model directory.")
     if target.exists() or target.is_symlink() or name in folder_paths.get_filename_list("diffusion_models"):
         raise web.HTTPConflict(text="Model already exists. Existing files are never replaced.")
     status.clear()
