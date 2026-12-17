@@ -9,8 +9,7 @@ Install the Mintxmax directory under ComfyUI/custom_nodes, restart ComfyUI, then
 - Put a cover beside a model. For cat.safetensors, use cat.preview.png, cat.png or cat.safetensors.png. Lowercase .webp, .jpg and .jpeg work too. Initials appear without a cover. Refresh after adding files.
 - Favourites stay in local browser storage for the current site. Recent lists the last 12 successful loads by this node on this server, shared across its users, until restart. Cache hits do not trigger a new load. Click Recent to refresh.
 - The selected filename, filter and tab travel with the workflow. Models and covers must exist on the destination server.
-- File size is disk usage in binary units, not VRAM. Precision describes the dominant tensor type by bytes. Mixed and custom quantisation formats may differ from the computation type. Architecture detection uses tensor signatures, metadata or a filename estimate. No weights are loaded to make the preview.
-- VAE and encoder suggestions are filename-based hints for selected families. They do not change nodes, validate wiring or guarantee compatibility. Check the model card, particularly for specialised loaders or transformers split into shards.
+- Each row shows file size and format. The list fits short libraries and scrolls for longer ones. The separate metadata and suggestion panel has been removed.
 
 ## Optional public Hugging Face downloads
 

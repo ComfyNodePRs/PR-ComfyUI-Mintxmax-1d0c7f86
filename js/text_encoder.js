@@ -1,3 +1,4 @@
+import { compactLoader } from "./mx/compactLoader.js";
 import { mxPanel } from "./mx/theme.js";
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
@@ -18,7 +19,7 @@ function getStars() {
 
 function browser(node, inputName) {
     const host = document.createElement("div");
-    host.style.cssText = "position:relative;width:100%;height:100%;pointer-events:auto";
+    host.style.cssText = "position:relative;width:100%;height:100%;overflow:hidden;pointer-events:auto";
     const root = host.attachShadow({mode:"open"});
     root.innerHTML = `
       <style>
@@ -27,50 +28,43 @@ function browser(node, inputName) {
         font:12px/1.42 var(--font);color:var(--mx-white);background:var(--mx-surface);
         color-scheme:dark;overflow:auto;
         scrollbar-color:var(--mx-line) transparent;scrollbar-width:thin}
-      header,nav,.row,.tags,.route {display:flex;align-items:center;gap:8px}
+      header,nav,.row {display:flex;align-items:center;gap:8px}
       header strong {color:var(--mx-gold);font-size:11px;letter-spacing:1.5px;margin-right:auto}
       button,input {font:inherit;cursor:pointer;background:var(--mx-header);border:1px solid var(--mx-line);
         border-radius:6px;color:inherit;padding:7px 9px;min-width:0}
       input {flex:1;cursor:text;background:var(--mx-canvas)}
       button:hover {background:var(--mx-line)}
-        button[aria-pressed=true],.tag {background:var(--mx-line);color:var(--mx-gold)}
+      button[aria-pressed=true] {background:var(--mx-line);color:var(--mx-gold)}
       small,#count {color:var(--mx-muted);font-size:11px}
-      #list {flex:1 0 108px;display:flex;flex-direction:column;gap:4px;overflow:auto;
+      #list {flex:none;max-height:246px;display:flex;flex-direction:column;gap:4px;overflow:auto;
         overscroll-behavior:contain;scrollbar-width:thin;padding-right:3px}
-      .row {border-radius:8px;border:1px solid transparent;background:var(--mx-header);gap:0}
+      .row {flex:none;border-radius:8px;border:1px solid transparent;background:var(--mx-header);gap:0}
       .active {background:var(--mx-line);border-color:var(--mx-gold)}
       .pick,.star {border:0;background:transparent;text-align:left}
       .pick {flex:1}
       .pick span,.pick small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .star {color:var(--mx-muted);font-size:18px}
       .star[aria-pressed=true] {background:transparent;color:var(--mx-white)}
-      #info {border-top:1px solid var(--mx-line);padding-top:9px;max-height:200px;overflow:auto;
-        flex:none;overflow-wrap:anywhere;scrollbar-width:thin}
-      .tags {flex-wrap:wrap;margin:6px 0}
-      .tag {padding:3px 6px;font-size:11px;border-radius:5px}
-      .route {margin-top:6px;flex-wrap:wrap}
-      .route strong {color:var(--mx-gold)}
       .warn {color:var(--mx-gold);font-size:11px;margin-top:5px}
       </style>
-      <main>
+      <main class="compact-loader">
         <header><strong>Encoders</strong><span id="count"></span><button id="refresh">↻ Refresh</button></header>
         <nav><input id="search" type="search" placeholder="Search text encoders…" aria-label="Search text encoders">
         <button id="favs" aria-pressed="false">★ Favourites</button></nav>
         <div id="list"></div>
-        <div id="info" aria-live="polite"></div>
       </main>`;
     const $ = key => root.getElementById(key);
     let selected="", rows=[], favOnly=false, stars=getStars(), first=true;
-    let metadata=null, status="", request=0, scan=0;
+    let scan=0;
+    const layout=compactLoader(node,root,168);
     mxPanel(root,"text_encoder");
     const widget = node.addDOMWidget(inputName,"MINTXMAX_ENCODER",host,{
-        socketless:true,serialize:true,hideOnZoom:false,getMinHeight:()=>345,
+        socketless:true,serialize:true,hideOnZoom:false,getMinHeight:layout.minimum,
         getValue:()=>selected,
         setValue(v) {
             selected=typeof v==="string"?v:"";
             if(selected) first=false;
             draw(true);
-            inspect();
         }
     });
     function save(){
@@ -84,6 +78,7 @@ function browser(node, inputName) {
         const filtered=rows.filter(r=>(!favOnly||stars.has(r.name)) && r.name.toLowerCase().includes(q));
         $("count").textContent=filtered.length+" / "+rows.length;
         $("favs").setAttribute("aria-pressed",String(favOnly));
+        $("count").title=selected && !rows.some(r=>r.name===selected)?"Missing encoder: "+selected:selected;
         list.replaceChildren();
         if(!filtered.length) list.append(make("small",q?"No matching encoders.":favOnly?"Star an encoder to save it here.":"Place files in models/text_encoders and refresh."));
         for(const file of filtered){
@@ -102,60 +97,17 @@ function browser(node, inputName) {
             star.onclick=()=>{
                 if(stars.has(file.name)) stars.delete(file.name);else stars.add(file.name);
                 try { localStorage.setItem(starKey,JSON.stringify([...stars])); }
-                catch { $("info").append(make("div","Browser storage disabled. Favourites are temporary.","warn")); }
+                catch { star.title="Browser storage unavailable. Favourites are temporary."; }
                 draw();
             };
             row.append(pick,star);list.append(row);
         }
+        layout.schedule();
         list.scrollTop=scroll;
         if(reveal)requestAnimationFrame(()=>{
             const current=list.querySelector(".active");
             if(current)list.scrollTop=current.offsetTop-list.offsetTop-list.clientHeight/2+current.offsetHeight/2;
         });
-    }
-    function show(){
-        const panel=$("info");
-        panel.replaceChildren(make("strong",selected||"Select a text encoder"));
-        if(!metadata){
-            if(status)panel.append(make("div",status,"warn"));
-            return;
-        }
-        const tags=make("div","","tags");
-        for(const t of [metadata.architecture,metadata.precision,formatSize(metadata.size)])tags.append(make("span",t,"tag"));
-        panel.append(tags,make("small",metadata.source+" · dominant stored precision"));
-        const chosen=node.widgets?.find(w=>w.name==="type")?.value||"auto";
-        const recipe=chosen==="auto"?metadata.auto:chosen;
-        const route=make("div","","route");
-        route.append(make("small",chosen==="auto"?"Auto →":"Manual →"),make("strong",recipe||"Choose type below"));
-        panel.append(route);
-        const warnings=[...metadata.warnings];
-        if(chosen!=="auto" && metadata.profiles.length && !metadata.profiles.includes(chosen))
-            warnings.unshift("Unusual pairing. Expected type: "+metadata.profiles.join(", ")+".");
-        const models=(node.graph?._nodes||[]).filter(n=>["MintxmaxLoadDiffusionModel","UNETLoader"].includes(n.comfyClass));
-        const file=models.length===1?models[0].widgets?.find(w=>w.name==="unet_name")?.value:"";
-        if(/qwenimage21/.test(String(file||"").toLowerCase().replace(/[^a-z0-9]/g,"")) &&
-            (metadata.code!=="QWEN3VL_8B" || recipe!=="qwen_image"))
-            warnings.unshift("Qwen Image 2.1 detected by model name. Use Qwen3-VL 8B with qwen_image for that pipeline.");
-        for(const warning of warnings)panel.append(make("div",warning,"warn"));
-        panel.scrollTop=0;
-    }
-    async function inspect(){
-        const ticket=++request;
-        metadata=null;
-        status=selected?"Inspecting encoder…":"";
-        show();
-        if(!selected)return;
-        try{
-            const response=await api.fetchApi(endpoint+"/info?"+new URLSearchParams({name:selected}),{cache:"no-store"});
-            if(!response.ok)throw Error();
-            const data=await response.json();
-            if(ticket!==request)return;
-            metadata=data;status="";
-        }catch{
-            if(ticket!==request)return;
-            status="Encoder unavailable. Refresh or select an installed file.";
-        }
-        show();
     }
     async function refresh(){
         const ticket=++scan;
@@ -166,7 +118,7 @@ function browser(node, inputName) {
             if(ticket!==scan)return;
             rows=data.rows;stars=getStars();
             if(first && !selected && rows.some(r=>r.name===data.preferred))widget.value=data.preferred;
-            else {draw(true);inspect();}
+            else draw(true);
             first=false;
         }catch{
             if(ticket===scan)$("list").replaceChildren(make("div","Could not list encoders. Check the server and refresh.","warn"));
@@ -181,25 +133,19 @@ function browser(node, inputName) {
         const state=node.properties?.mxEncoder||{};
         favOnly=state.favOnly===true;
         $("search").value=state.query||"";
-        draw(true);show();
-        return result;
-    };
-    const changed=node.onWidgetChanged;
-    node.onWidgetChanged=function(key,...args){
-        const result=changed?.call(this,key,...args);
-        if(key==="type")queueMicrotask(show);
+        draw(true);
         return result;
     };
     for(const event of ["pointerdown","mousedown","click","dblclick","wheel","keyup","keydown"])
         host.addEventListener(event,e=>e.stopPropagation());
     refresh();
-    return {widget,minWidth:350,minHeight:400};
+    return {widget,minWidth:350,minHeight:168};
 }
 app.registerExtension({
     name:"Mintxmax.TextEncoder",
     getCustomWidgets(){return {MINTXMAX_ENCODER:browser};},
     nodeCreated(node){
         if(node.comfyClass==="MintxmaxLoadTextEncoder")
-            node.setSize([Math.max(400,node.size[0]),Math.max(515,node.size[1])]);
+            node.setSize([Math.max(400,node.size[0]),248]);
     }
 });

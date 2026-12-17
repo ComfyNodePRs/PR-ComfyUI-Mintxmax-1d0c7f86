@@ -22,6 +22,7 @@ main,dialog,:host([data-mx="browser"]) section{
     font:400 ${metrics.body}px/1.4 var(--font);color:var(--mx-label);background:var(--mx-surface);
     border:0;border-radius:12px;padding:12px;gap:8px;overscroll-behavior:contain;overflow:auto}
 main,:host([data-mx="browser"]) section{min-width:0;max-height:100%}
+main.compact-loader{bottom:auto;height:auto;max-height:none;overflow:visible;padding-block:8px}
 dialog{border:1px solid var(--mx-line);max-width:96vw;max-height:94dvh}
 dialog::backdrop{background:rgb(18 18 18 / 76%)}
 header,nav,footer,.bar,.actions,.line,.tags,.route,.field{gap:8px;flex-wrap:wrap;min-width:0;flex-shrink:0}
